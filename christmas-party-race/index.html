@@ -150,14 +150,13 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:14px 16px;border
   <div class="pv" id="pView"><p>กำลังโหลด…</p></div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 {
 const AVATARS=['🦌','🎅','🤶','🧝','⛄','🐧','🐻‍❄️','🍪','🎁','⭐','🦊','🐶','🐱','🐰','🦄'];
 const SHAPES=['▲','◆','●','■'];
 const MAX=10, GOAL=80, RACE_MS=45000, Q_MS=15000;
-const PREFIX='xmasrace26-';
 const RACE_PTS=[1000,800,650,500,400,300,250,200,150,100];
 const DEFAULT_Q=`ตามตำนาน ซานตาคลอสอาศัยอยู่ที่ไหน? | ขั้วโลกเหนือ | ไอซ์แลนด์ | แคนาดา | ญี่ปุ่น
 กวางเรนเดียร์จมูกแดงของซานต้าชื่ออะไร? | รูดอล์ฟ | ดาเชอร์ | โคเม็ต | บลิทเซน
@@ -171,7 +170,8 @@ const DEFAULT_Q=`ตามตำนาน ซานตาคลอสอาศ�
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const peerOpts=()=>Object.assign({debug:0},window.PEER_OPTS||{});
+const BROKER=()=>window.MQTT_URL||'wss://broker.emqx.io:8084/mqtt';
+const TOPIC='xmasrace26/';
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const cleanName=s=>String(s||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,14);
 
@@ -189,49 +189,45 @@ if(m) player(m[1].toUpperCase()); else host();
 function host(){
   $('host').classList.remove('hide');
   const stage=$('hStage');
-  let code=ls.get('xr_code',null);
+  let code=ls.get('xr_code',null);if(!code){code=Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');ls.set('xr_code',code)}
   const players=new Map(); // pid -> {pid,name,av,conn,score,taps,fin,rank,ans,ansAt,gain,online}
   const S={phase:'lobby',qi:-1,qs:[],qStart:0,raceStart:0,finishOrder:[],timer:null,lastGain:{}};
-  let peer=null;
+  let client=null;
+  const base=()=>TOPIC+code;
+  const pub=(t,o)=>{try{if(client&&client.connected)client.publish(t,JSON.stringify(o))}catch(e){}};
 
   const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
   const joinUrl=()=>location.href.split('#')[0]+'#j='+code;
 
   function start(){
     if(!code){code=newCode();ls.set('xr_code',code)}
-    peer=new Peer(PREFIX+code,peerOpts());
-    peer.on('open',()=>{$('hNet').textContent='ออนไลน์ ✓';render()});
-    peer.on('error',e=>{
-      if(e.type==='unavailable-id'){code=newCode();ls.set('xr_code',code);peer.destroy();setTimeout(start,300)}
-      else $('hNet').textContent='เชื่อมต่อมีปัญหา: '+e.type;
-    });
-    peer.on('disconnected',()=>{$('hNet').textContent='หลุด กำลังต่อใหม่…';setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
-    peer.on('connection',onConn);
+    client=mqtt.connect(BROKER(),{clientId:'xrh_'+Math.random().toString(36).slice(2,10),reconnectPeriod:2000,connectTimeout:10000,keepalive:30});
+    client.on('connect',()=>{client.subscribe(base()+'/up',{qos:0});$('hNet').textContent='ออนไลน์ ✓';render();sendAll()});
+    client.on('reconnect',()=>{$('hNet').textContent='กำลังต่อใหม่…'});
+    client.on('offline',()=>{$('hNet').textContent='ออฟไลน์ · เช็กเน็ต'});
+    client.on('message',(t,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}onMsg(d)});
+    setInterval(()=>{let ch=false;players.forEach(p=>{const on=Date.now()-(p.seen||0)<10000;if(on!==p.online){p.online=on;ch=true}});if(ch)render()},2000);
   }
 
-  function onConn(conn){
-    conn.on('data',d=>onMsg(conn,d));
-    conn.on('close',()=>{for(const p of players.values())if(p.conn===conn){p.online=false;p.conn=null}render()});
-  }
-
-  function onMsg(conn,d){
+  function onMsg(d){
     if(!d||typeof d!=='object')return;
+    const pid=String(d.pid||'').slice(0,40);if(!pid)return;
+    const to=o=>pub(base()+'/p/'+pid,o);
+    let p=players.get(pid);
     if(d.t==='join'){
-      const pid=String(d.pid||'').slice(0,40);
-      let p=players.get(pid);
       if(!p){
-        if(S.phase!=='lobby'){conn.send({t:'nope',why:'เกมเริ่มไปแล้ว รอรอบหน้านะ'});return}
-        if(players.size>=MAX){conn.send({t:'nope',why:'ห้องเต็มแล้ว (10 คน)'});return}
+        if(S.phase!=='lobby'){to({t:'nope',why:'เกมเริ่มไปแล้ว รอรอบหน้านะ'});return}
+        if(players.size>=MAX){to({t:'nope',why:'ห้องเต็มแล้ว (10 คน)'});return}
         p={pid,score:0,taps:0,fin:0,rank:0,ans:null,ansAt:0,gain:0};
         players.set(pid,p);
       }
-      if(p.conn&&p.conn!==conn){try{p.conn.close()}catch(e){}}
       p.name=cleanName(d.name)||'ผู้เล่น';
       p.av=AVATARS.includes(d.av)?d.av:'🦌';
-      p.conn=conn;p.online=true;
+      p.seen=Date.now();p.online=true;
       render();sendAll();return;
     }
-    const p=[...players.values()].find(x=>x.conn===conn);if(!p)return;
+    if(!p){if(d.t==='ping'&&S.phase==='lobby')to({t:'rejoin'});return}
+    p.seen=Date.now();if(!p.online){p.online=true;render()}
     if(d.t==='tap'&&S.phase==='race'&&!p.fin){
       const n=Math.min(GOAL,Math.max(p.taps,d.n|0));p.taps=n;
       if(n>=GOAL){p.fin=Date.now();S.finishOrder.push(p.pid);p.rank=S.finishOrder.length;sendTo(p);
@@ -257,7 +253,7 @@ function host(){
     if(S.phase==='reveal'){const q=S.qs[S.qi];Object.assign(base,{qi:S.qi,correct:p.ans===q.c,answered:p.ans,right:q.opts[q.c],gain:p.gain})}
     return base;
   }
-  function sendTo(p){if(p.conn&&p.conn.open){try{p.conn.send(stateFor(p))}catch(e){}}}
+  function sendTo(p){pub(base()+'/p/'+p.pid,stateFor(p))}
   const sendAll=()=>players.forEach(sendTo);
 
   function parseQ(txt){
@@ -338,7 +334,7 @@ function host(){
       ${r.length>3?`<div class="board" style="margin-top:18px">${r.slice(3).map((p,i)=>`<div class="row"><span class="r">${i+4}</span><span class="av">${p.av}</span><span class="nm">${esc(p.name)}</span><span class="pt">${p.score.toLocaleString()}</span></div>`).join('')}</div>`:''}
       <div class="hostctl"><button class="btn" id="again">เล่นใหม่ (คนเดิม)</button><button class="ghost" id="reset">ล้างห้อง ให้คนใหม่เข้า</button></div>`;
     $('again').onclick=()=>{players.forEach(p=>{p.score=0;p.gain=0});S.phase='lobby';sendAll();render()};
-    $('reset').onclick=()=>{players.forEach(p=>{try{p.conn&&p.conn.send({t:'nope',why:'โฮสต์ล้างห้องแล้ว สแกน QR ใหม่ได้เลย'});p.conn&&p.conn.close()}catch(e){}});players.clear();S.phase='lobby';render()};
+    $('reset').onclick=()=>{players.forEach(p=>pub(base()+'/p/'+p.pid,{t:'nope',why:'โฮสต์ล้างห้องแล้ว สแกน QR ใหม่ได้เลย'}));players.clear();S.phase='lobby';render()};
   }
 
   /* ----- race render ----- */
@@ -371,12 +367,12 @@ function host(){
           <div class="ctl" style="margin-top:8px"><button class="ghost" id="qSave">บันทึกคำถาม</button><button class="ghost" id="qReset">ใช้ชุดเริ่มต้น</button><span class="pill" id="qMsg">${parseQ(ls.get('xr_q',DEFAULT_Q)).length} ข้อ</span></div></details>
       </div></div>`;
     $('startBtn').onclick=()=>{players.forEach(p=>{p.score=0});countdown('race',3)};
-    stage.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const p=players.get(b.dataset.kick);if(p){try{p.conn&&p.conn.send({t:'nope',why:'โฮสต์เอาคุณออกจากห้อง'})}catch(e){}players.delete(p.pid)}render();sendAll()});
+    stage.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const p=players.get(b.dataset.kick);if(p){pub(base()+'/p/'+p.pid,{t:'nope',why:'โฮสต์เอาคุณออกจากห้อง'});players.delete(p.pid)}render();sendAll()});
     $('qSave').onclick=()=>{const v=$('qEdit').value;const n=parseQ(v).length;if(!n){$('qMsg').textContent='รูปแบบไม่ถูก';return}ls.set('xr_q',v);$('qMsg').textContent='บันทึกแล้ว '+n+' ข้อ'};
     $('qReset').onclick=()=>{ls.set('xr_q',DEFAULT_Q);$('qEdit').value=DEFAULT_Q;$('qMsg').textContent=parseQ(DEFAULT_Q).length+' ข้อ'};
   }
 
-  if(typeof Peer==='undefined'){stage.innerHTML='<div class="big"><h2>โหลดระบบเชื่อมต่อไม่ได้</h2><p>เช็กอินเทอร์เน็ตแล้วรีเฟรช</p></div>';return}
+  if(typeof mqtt==='undefined'){stage.innerHTML='<div class="big"><h2>โหลดระบบเชื่อมต่อไม่ได้</h2><p>เช็กอินเทอร์เน็ตแล้วรีเฟรช</p></div>';return}
   render();start();
   // keep phones in sync with timers
   setInterval(()=>{if(S.phase==='race'||S.phase==='q')sendAll()},1000);
@@ -388,7 +384,7 @@ function player(code){
   const view=$('pView');
   let pid=ls.get('xr_pid',null);if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('xr_pid',pid)}
   let name=ls.get('xr_name',''),av=ls.get('xr_av',AVATARS[Math.random()*10|0]);
-  let peer=null,conn=null,joined=false,st=null,taps=0,sentTaps=0,tapTimer=null,lastPhase='',stopped=false;
+  let client=null,joinT=null,joined=false,st=null,taps=0,sentTaps=0,tapTimer=null,lastPhase='',stopped=false;
 
   function header(){$('pMe').textContent=av;$('pName').textContent=name||'Christmas Party Race';$('pScore').textContent=st&&st.phase!=='lobby'?st.score.toLocaleString()+' คะแนน':''}
 
@@ -404,26 +400,29 @@ function player(code){
       name=n;ls.set('xr_name',name);ls.set('xr_av',av);joined=true;stopped=false;header();view.innerHTML='<p>กำลังเข้าห้อง…</p>';connect()};
   }
 
+  const base=TOPIC+code;
+  const up=o=>{o.pid=pid;try{if(client&&client.connected)client.publish(base+'/up',JSON.stringify(o))}catch(e){}};
   function connect(){
     if(stopped)return;
-    if(!peer||peer.destroyed){
-      peer=new Peer(peerOpts());
-      peer.on('open',dial);
-      peer.on('error',e=>{if(e.type==='peer-unavailable'){view.innerHTML='<h2>ไม่เจอห้องนี้</h2><p>ห้องอาจปิดอยู่ หรือโฮสต์ยังไม่เปิดจอหลัก</p><button class="btn" id="rt">ลองใหม่</button>';$('rt').onclick=()=>{view.innerHTML='<p>กำลังเข้าห้อง…</p>';dial()}}else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){setTimeout(()=>{try{peer.destroy()}catch(x){}peer=null;connect()},2000)}});
-      peer.on('disconnected',()=>{setTimeout(()=>{try{peer.reconnect()}catch(e){}},1500)});
-    } else dial();
+    if(!client){
+      client=mqtt.connect(BROKER(),{clientId:'xrp_'+Math.random().toString(36).slice(2,10),reconnectPeriod:2000,connectTimeout:10000,keepalive:30});
+      client.on('connect',()=>{const b=$('netErr');if(b)b.remove();client.subscribe(base+'/p/'+pid,{qos:0},()=>sendJoin())});
+      client.on('message',(t,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}onData(d)});
+      client.on('offline',()=>{if(!stopped&&joined&&!$('netErr'))view.insertAdjacentHTML('afterbegin','<p class="err" id="netErr">หลุดการเชื่อมต่อ กำลังต่อใหม่…</p>')});
+      setInterval(()=>{if(!stopped&&joined)up({t:'ping'})},3000);
+    } else sendJoin();
   }
-  function dial(){
-    if(stopped)return;
-    conn=peer.connect(PREFIX+code,{reliable:true});
-    conn.on('open',()=>{conn.send({t:'join',pid,name,av});if(st&&st.phase==='race')sendTaps(true)});
-    conn.on('data',onData);
-    conn.on('close',()=>{if(!stopped){view.insertAdjacentHTML('afterbegin','<p class="err">หลุดการเชื่อมต่อ กำลังต่อใหม่…</p>');setTimeout(dial,1500)}});
+  function sendJoin(){
+    if(stopped||!joined)return;
+    up({t:'join',name,av});if(st&&st.phase==='race')sendTaps(true);
+    clearTimeout(joinT);
+    if(!st)joinT=setTimeout(()=>{if(!st&&!stopped){view.innerHTML='<h2>ไม่เจอห้องนี้</h2><p>เช็กว่าเปิดจอหลักไว้อยู่ แล้วลองใหม่</p><button class="btn" id="rt">ลองใหม่</button>';$('rt').onclick=()=>{view.innerHTML='<p>กำลังเข้าห้อง…</p>';connect()}}},9000);
   }
 
   function onData(d){
-    if(!d||typeof d!=='object')return;
-    if(d.t==='nope'){stopped=true;try{conn.close()}catch(e){}joined=false;st=null;header();
+    if(!d||typeof d!=='object'||stopped)return;
+    if(d.t==='rejoin'){sendJoin();return}
+    if(d.t==='nope'){stopped=true;joined=false;st=null;header();
       view.innerHTML=`<h2>เข้าไม่ได้</h2><p>${esc(d.why)}</p><button class="btn" id="rj">ลองใหม่</button>`;$('rj').onclick=()=>{stopped=false;joinForm()};return}
     if(d.t!=='s')return;
     const prev=st;st=d;header();
@@ -437,12 +436,12 @@ function player(code){
     if(d.phase==='q'){if(d.answered!=null&&!$('sent'))draw()}
   }
 
-  function sendTaps(force){if(conn&&conn.open&&(force||taps!==sentTaps)){sentTaps=taps;try{conn.send({t:'tap',n:taps})}catch(e){}}}
+  function sendTaps(force){if(client&&client.connected&&(force||taps!==sentTaps)){sentTaps=taps;up({t:'tap',n:taps})}}
 
   function draw(){
     const d=st;
     if(d.phase==='lobby'){view.innerHTML=`<div class="hero">${av}</div><h2>${esc(name)}</h2><p>เข้าห้องแล้ว! ดูที่จอใหญ่ รอโฮสต์เริ่มเกม</p><p>ตอนนี้มี ${d.total} คนในห้อง</p><button class="ghost" id="edit">เปลี่ยนชื่อ / ตัวละคร</button>`;
-      $('edit').onclick=()=>{stopped=true;try{conn.close()}catch(e){}lastPhase='';joinForm()};return}
+      $('edit').onclick=()=>{stopped=true;lastPhase='';joinForm()};return}
     if(d.phase==='count'){view.innerHTML=`<p>${d.next==='race'?'รอบที่ 1 · แข่งกวาง':'รอบที่ 2 · ควิซ'}</p><div class="hero">⏳</div><h2>เตรียมตัว!</h2><p>${d.next==='race'?'พอขึ้น GO ให้แตะปุ่มรัว ๆ':'ดูคำถามที่จอใหญ่ แล้วกดคำตอบบนมือถือ'}</p>`;return}
     if(d.phase==='race'){
       if(d.fin||taps>=GOAL){view.innerHTML=`<div class="res" id="done">🏁</div><h2>เข้าเส้นชัย!</h2><p>${d.raceRank?'อันดับที่ '+d.raceRank:''} · ดูเพื่อนที่จอใหญ่</p>`;return}
@@ -458,7 +457,7 @@ function player(code){
     if(d.phase==='q'){
       if(d.answered!=null){view.innerHTML=`<div class="res" id="sent">${SHAPES[d.answered]}</div><h2>ส่งคำตอบแล้ว</h2><p>รอเฉลยที่จอใหญ่</p>`;return}
       view.innerHTML=`<p>ข้อ ${d.qi+1}/${d.qn} · ดูคำถามที่จอใหญ่</p><div class="pans">${d.opts.map((o,i)=>`<button class="o${i}" data-i="${i}"><span class="sh">${SHAPES[i]}</span>${esc(o)}</button>`).join('')}</div>`;
-      view.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;try{conn.send({t:'ans',q:d.qi,i})}catch(e){}
+      view.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;up({t:'ans',q:d.qi,i});
         view.innerHTML=`<div class="res" id="sent">${SHAPES[i]}</div><h2>ส่งคำตอบแล้ว</h2><p>รอเฉลยที่จอใหญ่</p>`});
       return}
     if(d.phase==='reveal'){view.innerHTML=d.answered==null?`<div class="res">⌛</div><h2>หมดเวลา!</h2><p>คำตอบคือ “${esc(d.right)}”</p>`:d.correct?`<div class="res">🎉</div><h2>ถูกต้อง!</h2><p>+${d.gain} คะแนน</p>`:`<div class="res">❄️</div><h2>ผิดจ้า</h2><p>คำตอบคือ “${esc(d.right)}”</p>`;
@@ -468,7 +467,7 @@ function player(code){
   }
 
   header();
-  if(typeof Peer==='undefined'){view.innerHTML='<h2>โหลดไม่ได้</h2><p>เช็กอินเทอร์เน็ตแล้วรีเฟรช</p>';return}
+  if(typeof mqtt==='undefined'){view.innerHTML='<h2>โหลดไม่ได้</h2><p>เช็กอินเทอร์เน็ตแล้วรีเฟรช</p>';return}
   if(name&&ls.get('xr_room','')===code){joined=true;view.innerHTML='<p>กำลังกลับเข้าห้อง…</p>';connect()}else joinForm();
   ls.set('xr_room',code);
 }
