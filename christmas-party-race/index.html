@@ -182,7 +182,7 @@ rs();addEventListener('resize',rs);
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 const t=()=>{x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';for(const p of f){p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.4;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}requestAnimationFrame(t)};t()})();
 
-const m=location.hash.match(/^#j=([A-Z0-9]{4})$/i);
+const m=(location.search+'&'+location.hash).match(/[?#&]j=([A-Z0-9]{4})(?![A-Z0-9])/i);
 if(m) player(m[1].toUpperCase()); else host();
 
 /* ======================= HOST ======================= */
@@ -197,7 +197,7 @@ function host(){
   const pub=(t,o)=>{try{if(client&&client.connected)client.publish(t,JSON.stringify(o))}catch(e){}};
 
   const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
-  const joinUrl=()=>location.href.split('#')[0]+'#j='+code;
+  const joinUrl=()=>location.origin+location.pathname+'?j='+code;
 
   function start(){
     if(!code){code=newCode();ls.set('xr_code',code)}
