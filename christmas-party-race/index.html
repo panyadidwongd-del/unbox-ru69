@@ -118,6 +118,36 @@ textarea{width:100%;min-height:180px;margin-top:8px;border-radius:10px;border:0;
 .verse{max-width:880px;margin:18px auto 0;text-align:center;font-size:clamp(17px,1.6vw,23px)}
 .verse .en{color:var(--gold);opacity:1}
 .hostctl{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.gmenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;max-width:900px;margin:14px auto 18px;width:100%}
+.gcard{display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(180deg,var(--night2),#0a1532);color:var(--ink);border-radius:24px;padding:18px;box-shadow:inset 0 0 0 2px rgba(255,201,74,.5);font-size:22px}
+.gcard:hover{box-shadow:inset 0 0 0 3px var(--gold)}
+.gcard img{width:120px;height:120px;border-radius:50%}
+.gcard span{font-size:15px;font-weight:400;color:var(--mut)}
+.slwrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:16px;align-items:start}
+.slboard{position:relative;aspect-ratio:2/1;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr)}
+.cell{position:relative;border:1px solid rgba(255,255,255,.08);background:#18275a;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
+.cell:nth-child(odd){background:#1e3170}
+.cell i{position:absolute;top:3px;left:6px;font-style:normal;font-size:clamp(10px,.9vw,14px);color:var(--mut)}
+.cell em{font-style:normal;font-size:clamp(14px,1.6vw,26px);line-height:1}
+.cell small{font-size:clamp(8px,.7vw,11px);color:var(--ink);opacity:.8;text-align:center;line-height:1.1}
+.cell.lad{background:#245c3e}.cell.snk{background:#6e1d2d}.cell.chc{background:#7a5a12}.cell.end{background:var(--gold)}
+.cell.end i{color:#2a1a00}
+.slboard svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lline{stroke:#ffd96b;stroke-width:5;stroke-dasharray:2 1.2;vector-effect:non-scaling-stroke;opacity:.85;stroke-linecap:round}
+.sline{stroke:#ff5c74;stroke-width:6;fill:none;vector-effect:non-scaling-stroke;opacity:.6;stroke-linecap:round}
+#toks{position:absolute;inset:0;pointer-events:none}
+.tok{position:absolute;width:clamp(28px,3.4vw,50px);height:clamp(28px,3.4vw,50px);transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease}
+.tok .ph{width:100%;height:100%}.tok img{box-shadow:0 0 0 2px var(--gold),0 4px 10px rgba(0,0,0,.5)}
+.tok.win img{box-shadow:0 0 0 3px #fff,0 0 18px var(--gold)}
+.slside{background:rgba(255,255,255,.06);border-radius:20px;padding:12px}
+.slside h3{font-size:18px;margin:4px 0 8px;color:var(--gold)}
+.srow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px;padding:2px 0}
+.srow .ph{width:32px;height:32px}.srow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow b{color:var(--gold)}
+#feed{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:3px;min-height:60px}
+#feed div:first-child{color:var(--ink)}
+.hint{font-size:13px;color:var(--mut);margin:10px 0}
+@media(max-width:900px){.slwrap{grid-template-columns:1fr}}
 </style>
 <main id="host" class="hide">
   <div class="top">
@@ -176,6 +206,11 @@ const AV_IDS=AV.map(a=>a[0]);
 const SHAPES=['▲','◆','●','■'];
 const MAX=10, GOAL=80, RACE_MS=75000, Q_MS=20000;
 const CPS=[14,30,46,62], BONUS=7, FREEZE_MS=2500;
+const SL_END=50, SL_MS=7*60000;
+const LAD={4:[14,'ช่วยเหลือผู้อื่น','Helping others'],9:[21,'อธิษฐาน','Praying'],20:[29,'ให้อภัย','Forgiving'],28:[38,'แบ่งปัน','Sharing'],36:[44,'รักเพื่อนบ้าน','Loving your neighbour']};
+const SNK={19:[8,'อิจฉา','Jealousy'],26:[12,'โกหก','Lying'],32:[23,'โกรธ','Anger'],43:[34,'โลภ','Greed'],48:[39,'หยิ่งยโส','Pride']};
+const CHANCE=[6,15,24,31,40,46];
+const CARDS=[[3,'ช่วยเพื่อนถือของ','You helped a friend carry things'],[2,'แบ่งขนมให้เพื่อน','You shared your snacks'],[4,'ร้องเพลงคริสต์มาสเสียงดังฟังชัด','You sang a carol with joy'],[3,'ให้อภัยคนที่ทำให้เสียใจ','You forgave someone who hurt you'],[2,'อธิษฐานก่อนนอน','You prayed before bed'],[-2,'ลืมอ่านพระคัมภีร์','You forgot your Bible reading'],[-3,'ทะเลาะกับพี่น้อง','You argued with your sibling'],[-2,'พูดโกหก','You told a lie'],[0,'พักหายใจ รอ 3 วินาที','Take a breath: wait 3 seconds','rest'],[5,'ดาวนำทาง! พุ่งไปข้างหน้า','The star guides you forward!']];
 const RACE_PTS=[1000,800,650,500,400,300,250,200,150,100];
 const DEFAULT_Q=`พระเยซูประสูติที่เมืองใด? // In which town was Jesus born? | เบธเลเฮม // Bethlehem | นาซาเร็ธ // Nazareth | เยรูซาเล็ม // Jerusalem | เบธานี // Bethany
 มารดาของพระเยซูชื่ออะไร? // What was the name of Jesus' mother? | มารีย์ // Mary | มารธา // Martha | เอลีซาเบธ // Elizabeth | ซาราห์ // Sarah
@@ -197,7 +232,27 @@ const EXTRA_Q=`คริสต์มาสคือวันฉลองกา�
 คำว่า "คริสต์มาส" มาจากพระนามของใคร? // The word "Christmas" comes from whose name? | พระคริสต์ // Christ | ซานตาคลอส // Santa Claus | นักบุญนิโคลัส // Saint Nicholas | โยเซฟ // Joseph
 ทูตสวรรค์บอกว่าจะพบพระกุมารห่อด้วยอะไร? // The angel said the baby would be wrapped in what? | ผ้าอ้อม // Swaddling cloths | ผ้าไหมทอง // Golden silk | หนังสัตว์ // Animal skins | ใบไม้ // Leaves
 พระเยซูเสด็จเข้ามาในโลกเพื่ออะไร? // Why did Jesus come into the world? | เพื่อช่วยคนบาปให้รอด // To save sinners | เพื่อเป็นกษัตริย์ที่ร่ำรวย // To be a rich king | เพื่อสร้างเมืองใหม่ // To build a new city | เพื่อทำสงคราม // To fight a war`;
-const POOL=(DEFAULT_Q+'\n'+EXTRA_Q).split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>=5).map(a=>({q:a[0],right:a[1],opts:a.slice(1,5)}));
+const EXTRA2_Q=`พระเยซูทรงเติบโตที่เมืองใด? // In which town did Jesus grow up? | นาซาเร็ธ // Nazareth | เบธเลเฮม // Bethlehem | กรุงโรม // Rome | อียิปต์ // Egypt
+หลังนักปราชญ์กลับไป โยเซฟพาครอบครัวหนีไปที่ใด? // After the wise men left, where did Joseph take his family? | อียิปต์ // Egypt | กรีซ // Greece | บาบิโลน // Babylon | อินเดีย // India
+ใครทำพิธีบัพติศมาให้พระเยซู? // Who baptized Jesus? | ยอห์นผู้ให้บัพติศมา // John the Baptist | เปโตร // Peter | โมเสส // Moses | ยาโคบ // Jacob
+พระเยซูทรงเลือกสาวกกี่คน? // How many disciples did Jesus choose? | 12 คน // 12 | 7 คน // 7 | 10 คน // 10 | 40 คน // 40
+พระเยซูทรงสอนให้เรารักเพื่อนบ้านอย่างไร? // Jesus taught us to love our neighbour how? | เหมือนรักตนเอง // As ourselves | เฉพาะวันอาทิตย์ // Only on Sundays | เมื่อเขารักเราก่อน // Only if they love us first | ไม่ต้องรักก็ได้ // We don't need to
+พระเยซูใช้อะไรเลี้ยงคนห้าพันคน? // What did Jesus use to feed 5,000 people? | ขนมปัง 5 ก้อนกับปลา 2 ตัว // 5 loaves and 2 fish | ข้าว 1 กระสอบ // A sack of rice | ผลไม้ 12 ตะกร้า // 12 baskets of fruit | แกะ 1 ตัว // One lamb
+การอัศจรรย์ครั้งแรกของพระเยซู คือเปลี่ยนน้ำเป็นอะไร? // Jesus' first miracle turned water into what? | เหล้าองุ่น // Wine | น้ำผึ้ง // Honey | นม // Milk | น้ำมัน // Oil
+พระเยซูทรงดำเนินบนอะไรให้สาวกเห็น? // Jesus walked on what in front of His disciples? | น้ำ // Water | ไฟ // Fire | เมฆ // Clouds | ทราย // Sand
+พระเยซูตรัสว่าพระองค์เป็นผู้เลี้ยงที่ดีของอะไร? // Jesus said He is the good shepherd of what? | แกะ // Sheep | วัว // Cows | ปลา // Fish | นก // Birds
+วันอีสเตอร์ระลึกถึงเหตุการณ์ใด? // What does Easter celebrate? | พระเยซูทรงเป็นขึ้นจากความตาย // Jesus rising from the dead | การประสูติของพระเยซู // Jesus' birth | การสร้างโลก // Creation | น้ำท่วมโลก // The great flood
+พระเยซูสิ้นพระชนม์บนอะไรเพื่อไถ่บาปของเรา? // Jesus died on what to take away our sins? | ไม้กางเขน // A cross | เรือ // A boat | บัลลังก์ // A throne | ภูเขาไฟ // A volcano
+รางหญ้าปกติใช้ใส่อะไร? // What is a manger normally used for? | อาหารสัตว์ // Animal food | น้ำดื่ม // Drinking water | เสื้อผ้า // Clothes | หนังสือ // Books
+ทูตสวรรค์ร้องสรรเสริญว่า "สง่าราศีจงมีแด่…" ใคร? // The angels sang "Glory to…" whom? | พระเจ้าในที่สูงสุด // God in the highest | กษัตริย์เฮโรด // King Herod | ซีซาร์ // Caesar | คนเลี้ยงแกะ // The shepherds
+คนเลี้ยงแกะทำอะไรหลังได้พบพระกุมาร? // What did the shepherds do after seeing baby Jesus? | เล่าข่าวดีให้คนอื่นฟัง // Told others the good news | กลับไปนอน // Went back to sleep | ซ่อนตัว // Hid | ขายแกะ // Sold their sheep
+นักปราชญ์ถูกเตือนในความฝันว่าอย่ากลับไปหาใคร? // In a dream, the wise men were warned not to return to whom? | กษัตริย์เฮโรด // King Herod | โยเซฟ // Joseph | คนเลี้ยงแกะ // The shepherds | เจ้าของโรงแรม // The innkeeper
+ทำไมโยเซฟกับมารีย์ต้องเดินทางไปเบธเลเฮม? // Why did Mary and Joseph travel to Bethlehem? | ไปลงทะเบียนสำมะโนครัว // To register for the census | ไปเที่ยวพักผ่อน // For a holiday | ไปซื้อของ // To go shopping | ไปงานแต่งงาน // For a wedding
+เบธเลเฮมถูกเรียกว่าเมืองของกษัตริย์องค์ใด? // Bethlehem is called the town of which king? | ดาวิด // David | ซาโลมอน // Solomon | เฮโรด // Herod | ซาอูล // Saul
+หนังสือในพระคัมภีร์ที่เล่าชีวิตพระเยซูเรียกว่าอะไร? // The Bible books that tell the life of Jesus are called? | พระกิตติคุณ // The Gospels | สุภาษิต // Proverbs | สดุดี // Psalms | ปฐมกาล // Genesis
+ยอห์น 3:16 บอกว่าพระเจ้าทรงรักใครมาก? // John 3:16 says God so loved whom? | โลก // The world | เฉพาะคนดี // Only good people | เฉพาะทูตสวรรค์ // Only the angels | เฉพาะกษัตริย์ // Only kings
+ตามพระคัมภีร์ พระเยซูประสูติจากหญิงพรหมจารีชื่ออะไร? // According to the Bible, Jesus was born to a virgin named? | มารีย์ // Mary | ราเชล // Rachel | รูธ // Ruth | เอสเธอร์ // Esther`;
+const POOL=(DEFAULT_Q+'\n'+EXTRA_Q+'\n'+EXTRA2_Q).split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>=5).map(a=>({q:a[0],right:a[1],opts:a.slice(1,5)}));
 const REFS=['มัทธิว · Matthew 2:1','ลูกา · Luke 1:27','ลูกา · Luke 2:7','ลูกา · Luke 2:7','ลูกา · Luke 2:9-11','มัทธิว · Matthew 2:9','มัทธิว · Matthew 2:11','มัทธิว · Matthew 1:23','มัทธิว · Matthew 1:21','มัทธิว · Matthew 2:13'];
 
 const $=id=>document.getElementById(id);
@@ -252,7 +307,7 @@ function host(){
     let p=players.get(pid);
     if(d.t==='join'){
       if(!p){
-        if(S.phase!=='lobby'){to({t:'nope',why:NOPE.started});return}
+        if(S.phase!=='lobby'&&S.phase!=='menu'){to({t:'nope',why:NOPE.started});return}
         if(players.size>=MAX){to({t:'nope',why:NOPE.full});return}
         p={pid,score:0,taps:0,fin:0,rank:0,ans:null,ansAt:0,gain:0};players.set(pid,p);
       }
@@ -261,13 +316,14 @@ function host(){
       p.seen=Date.now();p.online=true;
       render();sendAll();return;
     }
-    if(!p){if(d.t==='ping'&&S.phase==='lobby')to({t:'rejoin'});return}
+    if(!p){if(d.t==='ping'&&(S.phase==='lobby'||S.phase==='menu'))to({t:'rejoin'});return}
     p.seen=Date.now();if(!p.online){p.online=true;render()}
     if(d.t==='tap'&&S.phase==='race'&&!p.fin){
       const n=Math.min(GOAL,Math.max(p.taps,d.n|0));p.taps=n;p.qz=!!d.qz;p.c=Math.min(4,Math.max(p.c|0,d.c|0));
       if(n>=GOAL){p.fin=Date.now();S.finishOrder.push(p.pid);p.rank=S.finishOrder.length;sendTo(p);
         if(S.finishOrder.length>=list().length)setTimeout(endRace,800)}
     }
+    if(d.t==='sla'&&S.phase==='sl'&&!p.slFin&&Date.now()-(p.lastMv||0)>900)slMove(p,!!d.ok);
     if(d.t==='ans'&&S.phase==='q'&&p.ans==null&&(d.q|0)===S.qi){
       const i=d.i|0;if(i<0||i>3)return;
       p.ans=i;p.ansAt=Date.now();sendTo(p);drawAnswered();
@@ -284,6 +340,8 @@ function host(){
     if(S.phase==='race')Object.assign(o,{fin:!!p.fin,raceRank:p.rank});
     if(S.phase==='raceEnd')Object.assign(o,{raceRank:p.rank,gain:p.gain});
     if(S.phase==='count')o.next=S.next;
+    if(S.phase==='sl')Object.assign(o,{pos:p.pos|0,fin:!!p.slFin,slRank:p.slRank|0});
+    if(S.phase==='slEnd')Object.assign(o,{slRank:p.slRank,gain:p.gain,pos:p.pos|0});
     if(S.phase==='q'){const q=S.qs[S.qi];Object.assign(o,{qi:S.qi,qn:S.qs.length,opts:q.opts,answered:p.ans})}
     if(S.phase==='reveal'){const q=S.qs[S.qi];Object.assign(o,{qi:S.qi,correct:p.ans===q.c,answered:p.ans,right:q.opts[q.c],gain:p.gain})}
     return o;
@@ -300,8 +358,8 @@ function host(){
   function countdown(next,sec){
     S.phase='count';S.next=next;S.countEnd=Date.now()+sec*1000;sendAll();
     const tick=()=>{const l=Math.ceil((S.countEnd-Date.now())/1000);
-      stage.innerHTML=`<div class="big"><p>${next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซเรื่องคริสต์มาส','Round 2 · The Christmas Story Quiz')}</p><div class="n">${l>0?l:'GO!'}</div><p>${next==='race'?B('แตะมือถือรัว ๆ ระหว่างทางจะมีคำถาม 4 ข้อ ตอบถูกได้พุ่งไปข้างหน้า ตอบผิดต้องหยุดรอ','Tap fast! You will get 4 questions on the way: right answers boost you forward, wrong ones make you wait.'):B('อ่านคำถามบนจอนี้ แล้วกดคำตอบบนมือถือ · ถูกและเร็วได้คะแนนมากกว่า','Read the question here and answer on your phone. Faster correct answers score more.')}</p></div>`;
-      if(Date.now()<S.countEnd)S.timer=setTimeout(tick,200);else (next==='race'?startRace:nextQ)()};
+      stage.innerHTML=`<div class="big"><p>${next==='sl'?B('บันไดงูคริสต์มาส','Christmas Snakes & Ladders'):next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซเรื่องคริสต์มาส','Round 2 · The Christmas Story Quiz')}</p><div class="n">${l>0?l:'GO!'}</div><p>${next==='sl'?B('ตอบคำถามบนมือถือ ถูกเดิน 2 ช่อง ผิดเดิน 1 ช่อง ระวังงู มองหาบันได!','Answer on your phone: right = 2 squares, wrong = 1. Watch out for snakes, look for ladders!'):next==='race'?B('แตะมือถือรัว ๆ ระหว่างทางจะมีคำถาม 4 ข้อ ตอบถูกได้พุ่งไปข้างหน้า ตอบผิดต้องหยุดรอ','Tap fast! You will get 4 questions on the way: right answers boost you forward, wrong ones make you wait.'):B('อ่านคำถามบนจอนี้ แล้วกดคำตอบบนมือถือ · ถูกและเร็วได้คะแนนมากกว่า','Read the question here and answer on your phone. Faster correct answers score more.')}</p></div>`;
+      if(Date.now()<S.countEnd)S.timer=setTimeout(tick,200);else (next==='race'?startRace:next==='sl'?startSL:nextQ)()};
     tick();
   }
   function startRace(){
@@ -316,8 +374,8 @@ function host(){
     S.phase='raceEnd';sendAll();
     const w=esc(order[0]?.name||'');
     stage.innerHTML=`<div class="big"><p>${B('ผลการแข่งขัน','Race results')}</p><h2>${B(`⭐ ${w} ถึงรางหญ้าก่อน!`,`${w} reached the manger first!`)}</h2></div>${boardHtml(true)}
-      <div class="hostctl"><button class="btn" id="go">${B('ดูผลสุดท้าย 🏆','Final results')}</button></div>`;
-    $('go').onclick=final;
+      <div class="hostctl"><button class="btn" id="go">${B('กลับเมนูเกม ▶','Back to games')}</button></div>`;
+    $('go').onclick=menu;
   }
   function nextQ(){
     S.qi++;if(S.qi>=S.qs.length){final();return}
@@ -356,8 +414,78 @@ function host(){
     stage.innerHTML=`<div class="big"><h2>${B('อันดับตอนนี้','Leaderboard')}</h2></div>${boardHtml(true)}<div class="hostctl"><button class="btn" id="go">${B('ข้อต่อไป ▶','Next question')}</button></div>`;
     $('go').onclick=nextQ;
   }
-  const rowHtml=(p,i,gain)=>`<div class="row ${i===0?'top1':''}"><span class="r">${i+1}</span>${pic(p.av)}<span class="nm">${esc(p.name)} <small style="color:var(--mut);font-weight:400">✓ ${p.c|0}/4</small></span><span class="pt">${p.score.toLocaleString()}${gain&&p.gain?`<span class="gain">+${p.gain}</span>`:''}</span></div>`;
+  const rowHtml=(p,i,gain)=>`<div class="row ${i===0?'top1':''}"><span class="r">${i+1}</span>${pic(p.av)}<span class="nm">${esc(p.name)} ${S.phase==='menu'?'':`<small style="color:var(--mut);font-weight:400">✓ ${p.c|0}</small>`}</span><span class="pt">${p.score.toLocaleString()}${gain&&p.gain?`<span class="gain">+${p.gain}</span>`:''}</span></div>`;
   const boardHtml=gain=>`<div class="board" style="margin-top:14px">${ranked().map((p,i)=>rowHtml(p,i,gain)).join('')}</div>`;
+  function menu(){
+    S.phase='menu';clearTimeout(S.timer);cancelAnimationFrame(S.raf);sendAll();
+    const card=(id,img,th,en,dth,den)=>`<button class="gcard" id="${id}"><img src="img/${img}.webp" alt=""><b>${B(th,en)}</b><span>${B(dth,den)}</span></button>`;
+    stage.innerHTML=`<div class="big"><h2>${B('เลือกเกม','Choose a game')}</h2><p>${B(`ผู้เล่น ${players.size} คน · คะแนนสะสมข้ามทุกเกม`,`${players.size} players · scores add up across games`)}</p></div>
+      <div class="gmenu">${card('gRace','camel','ตามดาวไปรางหญ้า','Race to the Manger','แตะรัว ๆ ตอบคำถามระหว่างทาง · ~3 นาที','Tap fast, answer on the way · ~3 min')}${card('gSL','lamb','บันไดงูคริสต์มาส','Christmas Snakes & Ladders','ตอบถูกเดิน 2 ผิดเดิน 1 · การ์ดเสี่ยงโชค · ~7 นาที','Right = 2 steps, wrong = 1 · chance cards · ~7 min')}</div>
+      <div class="hostctl" style="margin:0 0 14px"><button class="btn w" id="toFinal">${B('ประกาศผลรวม 🏆','Final results')}</button><button class="ghost" id="toLobby">${B('กลับห้องรอ (ให้คนเข้าเพิ่ม)','Back to lobby')}</button></div>
+      ${players.size?boardHtml(false):''}`;
+    $('gRace').onclick=()=>countdown('race',3);
+    $('gSL').onclick=()=>countdown('sl',3);
+    $('toFinal').onclick=final;
+    $('toLobby').onclick=()=>{S.phase='lobby';sendAll();render()};
+  }
+  function slMove(p,ok){
+    p.lastMv=Date.now();const from=p.pos|0;const steps=ok?2:1;p.a=(p.a|0)+1;if(ok)p.c=(p.c|0)+1;
+    let pos=from+steps,via=null,card=null;
+    const jump=()=>{if(pos<SL_END){if(LAD[pos]){via={k:'lad',at:pos,th:LAD[pos][1],en:LAD[pos][2]};pos=LAD[pos][0]}else if(SNK[pos]){via={k:'snk',at:pos,th:SNK[pos][1],en:SNK[pos][2]};pos=SNK[pos][0]}}};
+    jump();
+    if(!via&&CHANCE.includes(pos)){card=CARDS[Math.random()*CARDS.length|0];pos=Math.max(0,pos+card[0]);jump()}
+    pos=Math.min(pos,SL_END);p.pos=pos;
+    const who=esc(p.name);
+    let ev=ok?`✓ ${who} +2`:`${who} +1`;
+    if(via)ev+=via.k==='lad'?` · 🪜 ${esc(via.th)}`:` · 🐍 ${esc(via.th)}`;
+    if(card)ev+=` · 🎴 ${esc(card[1])}`;
+    S.feed.unshift(ev);S.feed=S.feed.slice(0,7);
+    if(pos>=SL_END&&!p.slFin){p.slFin=Date.now();S.slFin.push(p.pid);p.slRank=S.slFin.length;S.feed.unshift(`⭐ ${who} ${'ถึงรางหญ้าเป็นอันดับ '+p.slRank}`);
+      if(S.slFin.length>=Math.min(3,players.size))setTimeout(endSL,2500)}
+    pub(base()+'/p/'+p.pid,{t:'mv',from,to:pos,ok,via,card:card?[card[0],card[1],card[2],card[3]||'']:null,fin:!!p.slFin,slRank:p.slRank|0});
+    slDraw();
+  }
+  function startSL(){
+    S.phase='sl';S.slStart=Date.now();S.slFin=[];S.feed=[];
+    players.forEach(p=>{p.pos=0;p.slFin=0;p.slRank=0;p.gain=0;p.c=0;p.a=0;p.lastMv=0});
+    sendAll();renderSL();S.timer=setTimeout(endSL,SL_MS);
+    const tick=()=>{if(S.phase!=='sl')return;const t=$('slt');if(t){const l=Math.max(0,SL_MS-(Date.now()-S.slStart));t.textContent=Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0')}S.raf=setTimeout(tick,500)};tick();
+  }
+  function endSL(){
+    if(S.phase!=='sl')return;clearTimeout(S.timer);clearTimeout(S.raf);
+    const order=list().sort((a,b)=>(a.slFin&&b.slFin)?a.slFin-b.slFin:a.slFin?-1:b.slFin?1:(b.pos|0)-(a.pos|0));
+    order.forEach((p,i)=>{p.slRank=i+1;p.gain=(p.pos|0)>0?(RACE_PTS[i]||100):0;p.score+=p.gain});
+    S.phase='slEnd';sendAll();
+    const w=esc(order[0]?.name||'');
+    stage.innerHTML=`<div class="big"><p>${B('ผลบันไดงูคริสต์มาส','Snakes & Ladders results')}</p><h2>${B(`⭐ ${w} ชนะ!`,`${w} wins!`)}</h2></div>${boardHtml(true)}
+      <div class="hostctl"><button class="btn" id="go">${B('กลับเมนูเกม ▶','Back to games')}</button></div>`;
+    $('go').onclick=menu;
+  }
+  const cellXY=n=>{const k=Math.max(1,Math.min(SL_END,n))-1,r=Math.floor(k/10),c=r%2?9-k%10:k%10;return[(c+.5)*10,(4-r+.5)*20]};
+  function renderSL(){
+    let cells='';
+    for(let r=4;r>=0;r--)for(let c=0;c<10;c++){const n=r*10+(r%2?10-c:c+1);
+      const cls=LAD[n]?'lad':SNK[n]?'snk':CHANCE.includes(n)?'chc':n===SL_END?'end':'';
+      const ic=LAD[n]?'🪜':SNK[n]?'🐍':CHANCE.includes(n)?'🎴':n===SL_END?'⭐':'';
+      const lb=LAD[n]?LAD[n][1]:SNK[n]?SNK[n][1]:CHANCE.includes(n)?'เสี่ยงโชค':'';
+      cells+=`<div class="cell ${cls}"><i>${n}</i><em>${ic}</em><small>${lb}</small></div>`}
+    let svg='';
+    for(const[a,v]of Object.entries(LAD)){const[x1,y1]=cellXY(+a),[x2,y2]=cellXY(v[0]);svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="lline"/>`}
+    for(const[a,v]of Object.entries(SNK)){const[x1,y1]=cellXY(+a),[x2,y2]=cellXY(v[0]);const mx=(x1+x2)/2+6,my=(y1+y2)/2;svg+=`<path d="M${x1} ${y1} Q${mx+8} ${my-8} ${mx} ${my} T${x2} ${y2}" class="sline"/>`}
+    stage.innerHTML=`<div class="rhead"><h2>${B('🐍 บันไดงูคริสต์มาส 🪜','Christmas Snakes & Ladders')}</h2><span class="timer" id="slt"></span></div>
+      <div class="slwrap"><div class="slboard"><div class="grid">${cells}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg><div id="toks"></div></div>
+      <div class="slside"><h3>${B('ลำดับตอนนี้','Standings')}</h3><div id="slrank"></div><h3>${B('ล่าสุด','Latest')}</h3><div id="feed"></div>
+      <p class="hint">${B('ตอบถูก +2 ช่อง · ผิด +1 ช่อง · ถึงช่อง 50 คือรางหญ้า','Right +2 · wrong +1 · square 50 is the manger')}</p><button class="ghost" id="slStop">${B('จบเกมเลย','End game now')}</button></div></div>`;
+    $('slStop').onclick=endSL;
+    slDraw();
+  }
+  function slDraw(){
+    const t=$('toks');if(!t)return;const L=list();const cnt={};
+    t.innerHTML=L.map(p=>{const n=Math.max(1,p.pos|0),k=cnt[n]=(cnt[n]||0)+1;const[x,y]=cellXY(n);const off=[[0,0],[2.2,2.4],[-2.2,2.4],[2.2,-2.4],[-2.2,-2.4],[0,4],[0,-4],[4,0],[-4,0],[3,4]][(k-1)%10];
+      return `<span class="tok ${p.slFin?'win':''}" style="left:${x+off[0]}%;top:${y+off[1]}%">${pic(p.av)}</span>`}).join('');
+    const r=$('slrank');if(r)r.innerHTML=L.slice().sort((a,b)=>(a.slFin&&b.slFin)?a.slFin-b.slFin:a.slFin?-1:b.slFin?1:(b.pos|0)-(a.pos|0)).map((p,i)=>`<div class="srow">${pic(p.av)}<span>${esc(p.name)}</span><b>${p.slFin?'⭐':p.pos|0}</b></div>`).join('');
+    const f=$('feed');if(f)f.innerHTML=S.feed.map(e=>`<div>${e}</div>`).join('');
+  }
   function final(){
     S.phase='final';sendAll();
     const r=ranked(),[a,b,c]=r;
@@ -367,7 +495,7 @@ function host(){
       ${r.length>3?`<div class="board" style="margin-top:14px">${r.slice(3).map((p,i)=>rowHtml(p,i+3,false)).join('')}</div>`:''}
       <div class="verse">${B('“วันนี้พระผู้ช่วยให้รอดได้ประสูติแก่ท่านแล้ว คือพระคริสต์องค์พระผู้เป็นเจ้า” — ลูกา 2:11','“For unto you is born this day in the city of David a Saviour, which is Christ the Lord.” — Luke 2:11 (KJV)')}</div>
       <div class="hostctl"><button class="btn w" id="again">${B('เล่นใหม่ (คนเดิม)','Play again')}</button><button class="ghost" id="reset">${B('ล้างห้อง ให้คนใหม่เข้า','Reset room')}</button></div>`;
-    $('again').onclick=()=>{players.forEach(p=>{p.score=0;p.gain=0});S.phase='lobby';sendAll();render()};
+    $('again').onclick=()=>{players.forEach(p=>{p.score=0;p.gain=0});menu()};
     $('reset').onclick=()=>{players.forEach(p=>pub(base()+'/p/'+p.pid,{t:'nope',why:NOPE.reset}));players.clear();S.phase='lobby';render()};
   }
   function renderRace(){
@@ -385,6 +513,7 @@ function host(){
   }
   function render(){
     $('hCount').textContent=players.size+'/'+MAX;
+    if(S.phase==='menu'){menu();return}
     if(S.phase!=='lobby')return;
     const L=list(),url=joinUrl();
     let qr='';
@@ -398,12 +527,12 @@ function host(){
         <div class="slots">${Array.from({length:MAX},(_,i)=>{const p=L[i];return p?`<div class="slot on ${p.online?'':'off'}">${pic(p.av)}<span class="nm">${esc(p.name)}</span><button class="x" data-kick="${esc(p.pid)}">${p.online?'เอาออก · remove':'หลุด · offline'}</button></div>`:`<div class="slot"><span class="em">✦</span></div>`}).join('')}</div>
         <div class="ctl"><button class="btn" id="startBtn" ${L.length?'':'disabled'}>${B('เริ่มเกม ▶','Start game')}</button><span class="pill">${L.length?`พร้อม ${L.length} คน · ${L.length} ready`:'ต้องมีผู้เล่นอย่างน้อย 1 คน · Need at least 1 player'}</span></div>
       </div></div>`;
-    $('startBtn').onclick=()=>{players.forEach(p=>{p.score=0});countdown('race',3)};
+    $('startBtn').onclick=()=>{players.forEach(p=>{p.score=0});menu()};
     stage.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const p=players.get(b.dataset.kick);if(p){pub(base()+'/p/'+p.pid,{t:'nope',why:NOPE.kick});players.delete(p.pid)}render();sendAll()});
   }
   if(typeof mqtt==='undefined'){stage.innerHTML=`<div class="big"><h2>${B('โหลดระบบเชื่อมต่อไม่ได้','Could not load the connection library')}</h2><p>${B('เช็กอินเทอร์เน็ตแล้วรีเฟรช','Check the internet and refresh')}</p></div>`;return}
   render();start();
-  setInterval(()=>{if(S.phase==='race'||S.phase==='q')sendAll()},1500);
+  setInterval(()=>{if(S.phase==='race'||S.phase==='q'||S.phase==='sl')sendAll()},2500);
 }
 
 /* ======================= PLAYER ======================= */
@@ -413,7 +542,7 @@ function player(code){
   let pid=ls.get('ft_pid',null);if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('ft_pid',pid)}
   let name=ls.get('ft_name',''),av=ls.get('ft_av',AV_IDS[Math.random()*AV_IDS.length|0]);
   if(!AV_IDS.includes(av))av='lamb';
-  let qs=[],qDone=0,qOk=0,inQ=false,client=null,joinT=null,joined=false,st=null,taps=0,sentTaps=0,tapTimer=null,lastPhase='',stopped=false;
+  let slq=[],slBusy=false,qs=[],qDone=0,qOk=0,inQ=false,client=null,joinT=null,joined=false,st=null,taps=0,sentTaps=0,tapTimer=null,lastPhase='',stopped=false;
   const base=TOPIC+code;
   const up=o=>{o.pid=pid;try{if(client&&client.connected)client.publish(base+'/up',JSON.stringify(o))}catch(e){}};
 
@@ -451,6 +580,7 @@ function player(code){
   function onData(d){
     if(!d||typeof d!=='object'||stopped)return;
     if(d.t==='rejoin'){sendJoin();return}
+    if(d.t==='mv'){slResult(d);return}
     if(d.t==='nope'){stopped=true;joined=false;st=null;header();const w=Array.isArray(d.why)?d.why:[String(d.why||''),''];
       view.innerHTML=`<h2>${B('เข้าไม่ได้','Cannot join')}</h2><p>${B(esc(w[0]),esc(w[1]))}</p><button class="btn" id="rj">${B('ลองใหม่','Try again')}</button>`;$('rj').onclick=()=>{stopped=false;joinForm()};return}
     if(d.t!=='s')return;
@@ -460,6 +590,8 @@ function player(code){
       if(d.phase==='race'&&d.fin&&!$('done')&&!inQ)draw();
       if(d.phase==='q'&&d.answered!=null&&!$('sent'))draw();
       return}
+    if(d.phase==='sl'&&lastPhase==='sl')return;
+    if(d.phase==='sl'){slq=[];slBusy=false}
     lastPhase=d.phase;draw();
   }
   function sendTaps(force){if(client&&client.connected&&(force||taps!==sentTaps)){sentTaps=taps;up({t:'tap',n:taps,qz:inQ?1:0,c:qOk})}}
@@ -491,12 +623,37 @@ function player(code){
       setTimeout(()=>{inQ=false;sendTaps(true);if(st.phase==='race'){if(taps>=GOAL)view.innerHTML=doneHtml(0);else drawRace()}else draw()},ok?900:FREEZE_MS);
     });
   }
+  function nextSlQ(){if(!slq.length)slq=shuffle(POOL);return slq.pop()}
+  function slAsk(){
+    if(st.phase!=='sl')return;
+    if(st.fin){view.innerHTML=`<div class="res">⭐</div><h2>${B('ถึงรางหญ้าแล้ว!','You reached the manger!')}</h2><p>${B('อันดับที่ '+(st.slRank||''),'Place #'+(st.slRank||''))}</p>`;return}
+    slBusy=false;const q=nextSlQ();const opts=shuffle(q.opts);
+    view.innerHTML=`<p>${B(`🐍 ช่องที่ ${st.pos|0} / ${SL_END}`,`Square ${st.pos|0} of ${SL_END}`)}</p><div class="prog"><i style="width:${(st.pos|0)/SL_END*100}%"></i></div><h2 style="font-size:23px">${bi(q.q)}</h2><div class="pans" id="slq">${opts.map((o,i)=>`<button class="o${i}" data-i="${i}"><span class="sh">${SHAPES[i]}</span>${bi(o)}</button>`).join('')}</div><p style="font-size:13px">${B('ถูกเดิน 2 ช่อง · ผิดเดิน 1 ช่อง','Right = 2 squares · wrong = 1')}</p>`;
+    view.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(slBusy)return;slBusy=true;const ok=opts[+b.dataset.i]===q.right;
+      view.innerHTML=`<div class="res">${ok?'🎉':'🕯️'}</div><h2>${ok?B('ถูกต้อง! เดิน 2 ช่อง','Correct! Move 2'):B('ยังไม่ถูก เดิน 1 ช่อง','Not quite. Move 1')}</h2>${ok?'':`<p>${B('คำตอบคือ','The answer is')}</p><p style="color:var(--ink);font-weight:600">${bi(q.right)}</p>`}<p id="mvw">…</p>`;
+      up({t:'sla',ok:ok?1:0});
+      clearTimeout(slBusy.t);setTimeout(()=>{if(slBusy&&st.phase==='sl'&&$('mvw'))slAsk()},5000)});
+  }
+  function slResult(d){
+    if(st.phase!=='sl')return;
+    st.pos=d.to;st.fin=d.fin;st.slRank=d.slRank;header();
+    let html='';
+    if(d.via)html+=d.via.k==='lad'?`<div class="res">🪜</div><h2>${B('ขึ้นบันได! '+esc(d.via.th),'Ladder! '+esc(d.via.en))}</h2>`:`<div class="res">🐍</div><h2>${B('ตกงู! '+esc(d.via.th),'Snake! '+esc(d.via.en))}</h2>`;
+    if(d.card)html+=`<div class="res">🎴</div><h2>${B('การ์ดเสี่ยงโชค','Chance card')}</h2><p style="color:var(--ink);font-size:20px">${B(esc(d.card[1]),esc(d.card[2]))}</p><p>${d.card[0]>0?'+'+d.card[0]:d.card[0]<0?d.card[0]:''}</p>`;
+    const w=$('mvw');
+    if(html){view.innerHTML=html+`<p>${B(`ตอนนี้อยู่ช่อง ${d.to}`,`Now on square ${d.to}`)}</p>`}else if(w){w.innerHTML=B(`ไปช่อง ${d.to}`,`Now on square ${d.to}`)}
+    const wait=(html?2200:1200)+(d.card&&d.card[3]==='rest'?3000:0);
+    setTimeout(()=>{if(st.phase==='sl')slAsk()},wait);
+  }
   function draw(){
     if(st.phase!=='race')inQ=false;
+    if(st.phase==='sl'){slAsk();return}
+    if(st.phase==='menu'){view.innerHTML=`<span class="hero">${pic(av)}</span><h2>${esc(name)}</h2><p>${B('รอโฮสต์เลือกเกม ดูที่จอใหญ่','Waiting for the host to choose a game')}</p><p style="color:var(--gold);font-size:22px;font-weight:800">${B(st.score.toLocaleString()+' คะแนน','points')}</p><p>${B('อันดับ '+st.rank+'/'+st.total,'#'+st.rank+' of '+st.total)}</p>`;return}
+    if(st.phase==='slEnd'){view.innerHTML=`<div class="res">${['🥇','🥈','🥉'][st.slRank-1]||'🐍'}</div><h2>${B('อันดับ '+st.slRank,'Place #'+st.slRank)}</h2><p>${B('ช่องที่ '+st.pos,'Square '+st.pos)} · +${st.gain}</p><p>${B('รวม '+st.score.toLocaleString()+' (อันดับ '+st.rank+'/'+st.total+')','Total '+st.score.toLocaleString()+' (#'+st.rank+' of '+st.total+')')}</p>`;return}
     const d=st;const a=avName(av);
     if(d.phase==='lobby'){view.innerHTML=`<span class="hero">${pic(av)}</span><h2>${esc(name)}</h2><p>${esc(a[1])} · ${esc(a[2])}</p><p>${B('เข้าห้องแล้ว! ดูที่จอใหญ่ รอโฮสต์เริ่มเกม','You are in! Watch the big screen and wait for the host.')}</p><p>${B(`ตอนนี้มี ${d.total} คนในห้อง`,`${d.total} players in the room`)}</p><button class="ghost" id="edit">${B('เปลี่ยนชื่อ / ตัวละคร','Change name or character')}</button>`;
       $('edit').onclick=()=>{stopped=true;lastPhase='';joinForm()};return}
-    if(d.phase==='count'){view.innerHTML=`<p>${d.next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซ','Round 2 · Quiz')}</p><div class="res">⏳</div><h2>${B('เตรียมตัว!','Get ready!')}</h2><p>${d.next==='race'?B('พอขึ้น GO ให้แตะรัว ๆ ระหว่างทางจะมีคำถาม 4 ข้อ ตอบถูกได้พุ่งไปข้างหน้า','When it says GO, tap fast. Answer 4 questions on the way to get boosts.'):B('ดูคำถามที่จอใหญ่ แล้วกดคำตอบบนมือถือ','Read the big screen and answer here')}</p>`;return}
+    if(d.phase==='count'){view.innerHTML=`<p>${d.next==='sl'?B('บันไดงูคริสต์มาส','Snakes & Ladders'):d.next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซ','Round 2 · Quiz')}</p><div class="res">⏳</div><h2>${B('เตรียมตัว!','Get ready!')}</h2><p>${d.next==='sl'?B('ตอบคำถามบนมือถือ ถูกเดิน 2 ผิดเดิน 1','Answer on your phone: right 2, wrong 1'):d.next==='race'?B('พอขึ้น GO ให้แตะรัว ๆ ระหว่างทางจะมีคำถาม 4 ข้อ ตอบถูกได้พุ่งไปข้างหน้า','When it says GO, tap fast. Answer 4 questions on the way to get boosts.'):B('ดูคำถามที่จอใหญ่ แล้วกดคำตอบบนมือถือ','Read the big screen and answer here')}</p>`;return}
     if(d.phase==='race'){drawRace();return}
     if(d.phase==='raceEnd'){view.innerHTML=`<div class="res">${['🥇','🥈','🥉'][d.raceRank-1]||'⭐'}</div><h2>${B('อันดับ '+d.raceRank,'Place #'+d.raceRank)}</h2><p>+${d.gain} · ${B('รวม '+d.score.toLocaleString()+' (อันดับ '+d.rank+'/'+d.total+')','Total '+d.score.toLocaleString()+' (#'+d.rank+' of '+d.total+')')}</p>`;return}
     if(d.phase==='q'){
