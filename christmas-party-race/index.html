@@ -80,6 +80,7 @@ textarea{width:100%;min-height:180px;margin-top:8px;border-radius:10px;border:0;
 .lane .rn{position:absolute;left:16%;right:5%;top:0;bottom:0}
 .lane .rd{position:absolute;top:50%;width:clamp(42px,6.6vh,70px);height:clamp(42px,6.6vh,70px);transform:translate(-50%,-50%);transition:left .12s linear}
 .lane .rd img{box-shadow:0 0 0 3px var(--gold)}
+.lane .qb{display:none;position:absolute;top:-6px;right:-10px;width:26px;height:26px;border-radius:50%;background:var(--wine);color:#fff;place-items:center;font-size:16px;box-shadow:0 0 0 2px #fff}
 .lane .rk{position:absolute;right:0;top:50%;transform:translateY(-50%);font-weight:800;color:var(--gold);font-size:clamp(16px,1.6vw,24px)}
 .goal{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,rgba(255,201,74,.35),transparent 70%);border-left:3px dashed rgba(255,201,74,.6);padding:10px;text-align:center}
 .goal img{width:100%;border-radius:16px}
@@ -173,7 +174,8 @@ const AV=[
  ['lamb','ลูกแกะ','Lamb'],['donkey','ลา','Donkey'],['camel','อูฐ','Camel'],['ox','วัว','Ox'],['dove','นกพิราบ','Dove'],['innkeeper','เจ้าของโรงแรม','Innkeeper']];
 const AV_IDS=AV.map(a=>a[0]);
 const SHAPES=['▲','◆','●','■'];
-const MAX=10, GOAL=80, RACE_MS=45000, Q_MS=20000;
+const MAX=10, GOAL=80, RACE_MS=75000, Q_MS=20000;
+const CPS=[14,30,46,62], BONUS=7, FREEZE_MS=2500;
 const RACE_PTS=[1000,800,650,500,400,300,250,200,150,100];
 const DEFAULT_Q=`พระเยซูประสูติที่เมืองใด? // In which town was Jesus born? | เบธเลเฮม // Bethlehem | นาซาเร็ธ // Nazareth | เยรูซาเล็ม // Jerusalem | เบธานี // Bethany
 มารดาของพระเยซูชื่ออะไร? // What was the name of Jesus' mother? | มารีย์ // Mary | มารธา // Martha | เอลีซาเบธ // Elizabeth | ซาราห์ // Sarah
@@ -185,6 +187,17 @@ const DEFAULT_Q=`พระเยซูประสูติที่เมือ
 พระนาม "อิมมานูเอล" แปลว่าอะไร? // What does the name "Immanuel" mean? | พระเจ้าทรงสถิตกับเรา // God with us | กษัตริย์แห่งสันติ // King of peace | แสงสว่างของโลก // Light of the world | ผู้เลี้ยงที่ดี // The good shepherd
 ทูตสวรรค์บอกให้ตั้งชื่อพระกุมารว่า "เยซู" เพราะพระองค์จะทำสิ่งใด? // Why was the baby to be named Jesus? | ทรงช่วยประชากรให้รอดจากบาป // He will save His people from their sins | ทรงปกครองกรุงโรม // He will rule over Rome | ทรงสร้างพระวิหารใหม่ // He will build a new temple | ทรงทำให้ทุกคนร่ำรวย // He will make everyone rich
 กษัตริย์องค์ใดพยายามตามหาพระกุมารเพื่อจะฆ่า? // Which king tried to find baby Jesus to kill Him? | เฮโรด // Herod | ดาวิด // David | ซาโลมอน // Solomon | ซีซาร์ // Caesar`;
+const EXTRA_Q=`คริสต์มาสคือวันฉลองการประสูติของใคร? // Christmas celebrates the birth of whom? | พระเยซู // Jesus | โมเสส // Moses | ดาวิด // David | เปโตร // Peter
+บิดาของพระเยซูในโลกนี้ชื่ออะไร? // What was the name of Jesus' earthly father? | โยเซฟ // Joseph | ยอห์น // John | อับราฮัม // Abraham | เปาโล // Paul
+โยเซฟมีอาชีพอะไร? // What was Joseph's job? | ช่างไม้ // Carpenter | ชาวประมง // Fisherman | คนเก็บภาษี // Tax collector | ทหาร // Soldier
+นักปราชญ์เดินทางมาจากทิศใด? // Where did the wise men come from? | ทิศตะวันออก // The East | ทิศตะวันตก // The West | ทิศเหนือ // The North | ทิศใต้ // The South
+คนเลี้ยงแกะกำลังทำอะไรตอนทูตสวรรค์มาปรากฏ? // What were the shepherds doing when the angel appeared? | เฝ้าฝูงแกะตอนกลางคืน // Watching their flocks at night | จับปลา // Fishing | นอนหลับในบ้าน // Sleeping at home | ไปตลาด // Going to market
+ทูตสวรรค์องค์ใดมาแจ้งข่าวแก่มารีย์? // Which angel brought the news to Mary? | กาเบรียล // Gabriel | มีคาเอล // Michael | ราฟาเอล // Raphael | อุรีเอล // Uriel
+พระเยซูทรงเป็นพระบุตรของใคร? // Jesus is the Son of whom? | พระเจ้า // God | กษัตริย์เฮโรด // King Herod | ซีซาร์ // Caesar | โมเสส // Moses
+คำว่า "คริสต์มาส" มาจากพระนามของใคร? // The word "Christmas" comes from whose name? | พระคริสต์ // Christ | ซานตาคลอส // Santa Claus | นักบุญนิโคลัส // Saint Nicholas | โยเซฟ // Joseph
+ทูตสวรรค์บอกว่าจะพบพระกุมารห่อด้วยอะไร? // The angel said the baby would be wrapped in what? | ผ้าอ้อม // Swaddling cloths | ผ้าไหมทอง // Golden silk | หนังสัตว์ // Animal skins | ใบไม้ // Leaves
+พระเยซูเสด็จเข้ามาในโลกเพื่ออะไร? // Why did Jesus come into the world? | เพื่อช่วยคนบาปให้รอด // To save sinners | เพื่อเป็นกษัตริย์ที่ร่ำรวย // To be a rich king | เพื่อสร้างเมืองใหม่ // To build a new city | เพื่อทำสงคราม // To fight a war`;
+const POOL=(DEFAULT_Q+'\n'+EXTRA_Q).split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>=5).map(a=>({q:a[0],right:a[1],opts:a.slice(1,5)}));
 const REFS=['มัทธิว · Matthew 2:1','ลูกา · Luke 1:27','ลูกา · Luke 2:7','ลูกา · Luke 2:7','ลูกา · Luke 2:9-11','มัทธิว · Matthew 2:9','มัทธิว · Matthew 2:11','มัทธิว · Matthew 1:23','มัทธิว · Matthew 1:21','มัทธิว · Matthew 2:13'];
 
 const $=id=>document.getElementById(id);
@@ -251,7 +264,7 @@ function host(){
     if(!p){if(d.t==='ping'&&S.phase==='lobby')to({t:'rejoin'});return}
     p.seen=Date.now();if(!p.online){p.online=true;render()}
     if(d.t==='tap'&&S.phase==='race'&&!p.fin){
-      const n=Math.min(GOAL,Math.max(p.taps,d.n|0));p.taps=n;
+      const n=Math.min(GOAL,Math.max(p.taps,d.n|0));p.taps=n;p.qz=!!d.qz;p.c=Math.min(4,Math.max(p.c|0,d.c|0));
       if(n>=GOAL){p.fin=Date.now();S.finishOrder.push(p.pid);p.rank=S.finishOrder.length;sendTo(p);
         if(S.finishOrder.length>=list().length)setTimeout(endRace,800)}
     }
@@ -287,13 +300,13 @@ function host(){
   function countdown(next,sec){
     S.phase='count';S.next=next;S.countEnd=Date.now()+sec*1000;sendAll();
     const tick=()=>{const l=Math.ceil((S.countEnd-Date.now())/1000);
-      stage.innerHTML=`<div class="big"><p>${next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซเรื่องคริสต์มาส','Round 2 · The Christmas Story Quiz')}</p><div class="n">${l>0?l:'GO!'}</div><p>${next==='race'?B('แตะปุ่มบนมือถือรัว ๆ ให้ตัวละครเดินทางถึงรางหญ้า!','Tap your phone as fast as you can to reach the manger!'):B('อ่านคำถามบนจอนี้ แล้วกดคำตอบบนมือถือ · ถูกและเร็วได้คะแนนมากกว่า','Read the question here and answer on your phone. Faster correct answers score more.')}</p></div>`;
+      stage.innerHTML=`<div class="big"><p>${next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซเรื่องคริสต์มาส','Round 2 · The Christmas Story Quiz')}</p><div class="n">${l>0?l:'GO!'}</div><p>${next==='race'?B('แตะมือถือรัว ๆ ระหว่างทางจะมีคำถาม 4 ข้อ ตอบถูกได้พุ่งไปข้างหน้า ตอบผิดต้องหยุดรอ','Tap fast! You will get 4 questions on the way: right answers boost you forward, wrong ones make you wait.'):B('อ่านคำถามบนจอนี้ แล้วกดคำตอบบนมือถือ · ถูกและเร็วได้คะแนนมากกว่า','Read the question here and answer on your phone. Faster correct answers score more.')}</p></div>`;
       if(Date.now()<S.countEnd)S.timer=setTimeout(tick,200);else (next==='race'?startRace:nextQ)()};
     tick();
   }
   function startRace(){
     S.phase='race';S.raceStart=Date.now();S.finishOrder=[];
-    players.forEach(p=>{p.taps=0;p.fin=0;p.rank=0;p.gain=0});
+    players.forEach(p=>{p.taps=0;p.fin=0;p.rank=0;p.gain=0;p.qz=false;p.c=0});
     sendAll();renderRace();S.timer=setTimeout(endRace,RACE_MS);
   }
   function endRace(){
@@ -343,7 +356,7 @@ function host(){
     stage.innerHTML=`<div class="big"><h2>${B('อันดับตอนนี้','Leaderboard')}</h2></div>${boardHtml(true)}<div class="hostctl"><button class="btn" id="go">${B('ข้อต่อไป ▶','Next question')}</button></div>`;
     $('go').onclick=nextQ;
   }
-  const rowHtml=(p,i,gain)=>`<div class="row ${i===0?'top1':''}"><span class="r">${i+1}</span>${pic(p.av)}<span class="nm">${esc(p.name)}</span><span class="pt">${p.score.toLocaleString()}${gain&&p.gain?`<span class="gain">+${p.gain}</span>`:''}</span></div>`;
+  const rowHtml=(p,i,gain)=>`<div class="row ${i===0?'top1':''}"><span class="r">${i+1}</span>${pic(p.av)}<span class="nm">${esc(p.name)} <small style="color:var(--mut);font-weight:400">✓ ${p.c|0}/4</small></span><span class="pt">${p.score.toLocaleString()}${gain&&p.gain?`<span class="gain">+${p.gain}</span>`:''}</span></div>`;
   const boardHtml=gain=>`<div class="board" style="margin-top:14px">${ranked().map((p,i)=>rowHtml(p,i,gain)).join('')}</div>`;
   function final(){
     S.phase='final';sendAll();
@@ -359,12 +372,13 @@ function host(){
   }
   function renderRace(){
     const L=list();
-    stage.innerHTML=`<div class="rhead"><h2>${B('⭐ ตามดาวไปหาพระกุมาร แตะรัว ๆ!','Follow the star to the manger. Tap fast!')}</h2><span class="timer" id="rt"></span></div>
-      <div class="track"><div class="lanes">${L.map(p=>`<div class="lane"><span class="lb">${esc(p.name)}</span><div class="rn"><span class="rd" id="rd_${esc(p.pid)}"><img class="avi" src="img/${p.av}.webp" alt=""></span></div><span class="rk" id="rk_${esc(p.pid)}"></span></div>`).join('')}</div>
+    stage.innerHTML=`<div class="rhead"><h2>${B('⭐ ตามดาวไปหาพระกุมาร แตะรัว ๆ แล้วตอบคำถามระหว่างทาง!','Follow the star to the manger. Tap fast and answer along the way!')}</h2><span class="timer" id="rt"></span></div>
+      <div class="track"><div class="lanes">${L.map(p=>`<div class="lane"><span class="lb">${esc(p.name)}</span><div class="rn"><span class="rd" id="rd_${esc(p.pid)}"><img class="avi" src="img/${p.av}.webp" alt=""><b class="qb" id="qb_${esc(p.pid)}">?</b></span></div><span class="rk" id="rk_${esc(p.pid)}"></span></div>`).join('')}</div>
       <div class="goal"><img src="img/manger.webp" alt=""><span>${B('รางหญ้า','The manger')}</span></div></div>`;
     const loop=()=>{if(S.phase!=='race')return;
       L.forEach(p=>{const el=document.getElementById('rd_'+p.pid);if(el)el.style.left=(p.taps/GOAL*100)+'%';
-        const k=document.getElementById('rk_'+p.pid);if(k)k.textContent=p.rank?'#'+p.rank:''});
+        const k=document.getElementById('rk_'+p.pid);if(k)k.textContent=p.rank?'#'+p.rank:'';
+        const q=document.getElementById('qb_'+p.pid);if(q)q.style.display=p.qz?'grid':'none'});
       $('rt').textContent=Math.max(0,Math.ceil((RACE_MS-(Date.now()-S.raceStart))/1000))+'s';
       S.raf=requestAnimationFrame(loop)};
     loop();
@@ -399,7 +413,7 @@ function player(code){
   let pid=ls.get('ft_pid',null);if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('ft_pid',pid)}
   let name=ls.get('ft_name',''),av=ls.get('ft_av',AV_IDS[Math.random()*AV_IDS.length|0]);
   if(!AV_IDS.includes(av))av='lamb';
-  let client=null,joinT=null,joined=false,st=null,taps=0,sentTaps=0,tapTimer=null,lastPhase='',stopped=false;
+  let qs=[],qDone=0,qOk=0,inQ=false,client=null,joinT=null,joined=false,st=null,taps=0,sentTaps=0,tapTimer=null,lastPhase='',stopped=false;
   const base=TOPIC+code;
   const up=o=>{o.pid=pid;try{if(client&&client.connected)client.publish(base+'/up',JSON.stringify(o))}catch(e){}};
 
@@ -441,31 +455,49 @@ function player(code){
       view.innerHTML=`<h2>${B('เข้าไม่ได้','Cannot join')}</h2><p>${B(esc(w[0]),esc(w[1]))}</p><button class="btn" id="rj">${B('ลองใหม่','Try again')}</button>`;$('rj').onclick=()=>{stopped=false;joinForm()};return}
     if(d.t!=='s')return;
     st=d;header();
-    if(d.phase==='race'&&lastPhase!=='race'){taps=0;sentTaps=0}
+    if(d.phase==='race'&&lastPhase!=='race'){taps=0;sentTaps=0;qDone=0;qOk=0;inQ=false;qs=shuffle(POOL).slice(0,4)}
     if(d.phase===lastPhase&&(d.phase==='race'||d.phase==='q')){
-      if(d.phase==='race'&&d.fin&&!$('done'))draw();
+      if(d.phase==='race'&&d.fin&&!$('done')&&!inQ)draw();
       if(d.phase==='q'&&d.answered!=null&&!$('sent'))draw();
       return}
     lastPhase=d.phase;draw();
   }
-  function sendTaps(force){if(client&&client.connected&&(force||taps!==sentTaps)){sentTaps=taps;up({t:'tap',n:taps})}}
+  function sendTaps(force){if(client&&client.connected&&(force||taps!==sentTaps)){sentTaps=taps;up({t:'tap',n:taps,qz:inQ?1:0,c:qOk})}}
   const doneHtml=r=>`<div class="res" id="done">⭐</div><h2>${B('ถึงรางหญ้าแล้ว!','You reached the manger!')}</h2><p>${r?B('อันดับที่ '+r,'Place #'+r):B('รอผลที่จอใหญ่','Watch the big screen')}</p>`;
   const sentHtml=i=>`<div class="res" id="sent">${SHAPES[i]}</div><h2>${B('ส่งคำตอบแล้ว','Answer sent')}</h2><p>${B('รอเฉลยที่จอใหญ่','Wait for the answer on the big screen')}</p>`;
 
+  function drawRace(){
+    const d=st;
+    if(d.fin||taps>=GOAL){view.innerHTML=doneHtml(d.raceRank);return}
+    view.innerHTML=`<div class="prog"><i id="pg" style="width:${taps/GOAL*100}%"></i></div><p style="font-size:13px">❓ ${B(`คำถาม ${qDone}/4 · ตอบถูก ${qOk}`,`Questions ${qDone}/4 · correct ${qOk}`)}</p><button class="tap" id="tap">${pic(av)}${B('แตะรัว ๆ!','Tap fast!')}</button><p><b id="tc">${taps}</b>/${GOAL}</p>`;
+    const b=$('tap');
+    const hit=e=>{e.preventDefault();if(taps>=GOAL||inQ)return;taps++;$('tc').textContent=taps;$('pg').style.width=(taps/GOAL*100)+'%';
+      if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
+      if(taps>=GOAL){sendTaps(true);view.innerHTML=doneHtml(0);return}
+      if(qDone<4&&taps>=CPS[qDone]){askQ();return}
+      if(!tapTimer)tapTimer=setTimeout(()=>{tapTimer=null;sendTaps()},70)};
+    b.addEventListener('pointerdown',hit);b.addEventListener('contextmenu',e=>e.preventDefault());
+  }
+  function askQ(){
+    inQ=true;sendTaps(true);
+    const q=qs[qDone]||shuffle(POOL)[0];const opts=shuffle(q.opts);
+    view.innerHTML=`<p>❓ ${B(`คำถามที่ ${qDone+1}/4`,`Question ${qDone+1} of 4`)}</p><h2 style="font-size:23px">${bi(q.q)}</h2><div class="pans" id="qz">${opts.map((o,i)=>`<button class="o${i}" data-i="${i}"><span class="sh">${SHAPES[i]}</span>${bi(o)}</button>`).join('')}</div><p style="font-size:13px">${B(`ตอบถูกพุ่งไปข้างหน้า ${BONUS} ก้าว`,`Right answer = ${BONUS} steps forward`)}</p>`;
+    view.querySelectorAll('[data-i]').forEach(btn=>btn.onclick=()=>{
+      if(!inQ||st.phase!=='race')return;
+      const ok=opts[+btn.dataset.i]===q.right;qDone++;
+      if(ok){qOk++;taps=Math.min(GOAL,taps+BONUS)}
+      view.innerHTML=ok?`<div class="res">🎉</div><h2>${B('ถูกต้อง!','Correct!')}</h2><p>${B(`พุ่งไปข้างหน้า +${BONUS}`,`Boost +${BONUS}`)}</p>`
+        :`<div class="res">🕯️</div><h2>${B('ยังไม่ถูกนะ','Not quite')}</h2><p>${B('คำตอบคือ','The answer is')}</p><p style="color:var(--ink);font-weight:600">${bi(q.right)}</p><p>${B('รอแป๊บนะ…','Wait a moment…')}</p>`;
+      setTimeout(()=>{inQ=false;sendTaps(true);if(st.phase==='race'){if(taps>=GOAL)view.innerHTML=doneHtml(0);else drawRace()}else draw()},ok?900:FREEZE_MS);
+    });
+  }
   function draw(){
+    if(st.phase!=='race')inQ=false;
     const d=st;const a=avName(av);
     if(d.phase==='lobby'){view.innerHTML=`<span class="hero">${pic(av)}</span><h2>${esc(name)}</h2><p>${esc(a[1])} · ${esc(a[2])}</p><p>${B('เข้าห้องแล้ว! ดูที่จอใหญ่ รอโฮสต์เริ่มเกม','You are in! Watch the big screen and wait for the host.')}</p><p>${B(`ตอนนี้มี ${d.total} คนในห้อง`,`${d.total} players in the room`)}</p><button class="ghost" id="edit">${B('เปลี่ยนชื่อ / ตัวละคร','Change name or character')}</button>`;
       $('edit').onclick=()=>{stopped=true;lastPhase='';joinForm()};return}
-    if(d.phase==='count'){view.innerHTML=`<p>${d.next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซ','Round 2 · Quiz')}</p><div class="res">⏳</div><h2>${B('เตรียมตัว!','Get ready!')}</h2><p>${d.next==='race'?B('พอขึ้น GO ให้แตะปุ่มรัว ๆ','When it says GO, tap as fast as you can'):B('ดูคำถามที่จอใหญ่ แล้วกดคำตอบบนมือถือ','Read the big screen and answer here')}</p>`;return}
-    if(d.phase==='race'){
-      if(d.fin||taps>=GOAL){view.innerHTML=doneHtml(d.raceRank);return}
-      view.innerHTML=`<div class="prog"><i id="pg" style="width:${taps/GOAL*100}%"></i></div><button class="tap" id="tap">${pic(av)}${B('แตะรัว ๆ!','Tap fast!')}</button><p><b id="tc">${taps}</b>/${GOAL}</p>`;
-      const b=$('tap');
-      const hit=e=>{e.preventDefault();if(taps>=GOAL)return;taps++;$('tc').textContent=taps;$('pg').style.width=(taps/GOAL*100)+'%';
-        if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
-        if(taps>=GOAL){sendTaps(true);view.innerHTML=doneHtml(0);return}
-        if(!tapTimer)tapTimer=setTimeout(()=>{tapTimer=null;sendTaps()},70)};
-      b.addEventListener('pointerdown',hit);b.addEventListener('contextmenu',e=>e.preventDefault());return}
+    if(d.phase==='count'){view.innerHTML=`<p>${d.next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซ','Round 2 · Quiz')}</p><div class="res">⏳</div><h2>${B('เตรียมตัว!','Get ready!')}</h2><p>${d.next==='race'?B('พอขึ้น GO ให้แตะรัว ๆ ระหว่างทางจะมีคำถาม 4 ข้อ ตอบถูกได้พุ่งไปข้างหน้า','When it says GO, tap fast. Answer 4 questions on the way to get boosts.'):B('ดูคำถามที่จอใหญ่ แล้วกดคำตอบบนมือถือ','Read the big screen and answer here')}</p>`;return}
+    if(d.phase==='race'){drawRace();return}
     if(d.phase==='raceEnd'){view.innerHTML=`<div class="res">${['🥇','🥈','🥉'][d.raceRank-1]||'⭐'}</div><h2>${B('อันดับ '+d.raceRank,'Place #'+d.raceRank)}</h2><p>+${d.gain} · ${B('รวม '+d.score.toLocaleString()+' (อันดับ '+d.rank+'/'+d.total+')','Total '+d.score.toLocaleString()+' (#'+d.rank+' of '+d.total+')')}</p>`;return}
     if(d.phase==='q'){
       if(d.answered!=null){view.innerHTML=sentHtml(d.answered);return}
