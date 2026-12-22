@@ -136,6 +136,7 @@ textarea{width:100%;min-height:180px;margin-top:8px;border-radius:10px;border:0;
 .stone em{position:absolute;top:-22%;right:-18%;font-style:normal;font-size:clamp(14px,1.6vw,26px)}
 .stone.lad{background:#c8f0d2;box-shadow:0 4px 0 #2f8a4f,0 8px 18px rgba(0,0,0,.4)}
 .stone.snk{background:#ffd0d4;box-shadow:0 4px 0 #b0303c,0 8px 18px rgba(0,0,0,.4)}
+.stone.qsq{background:#cfe2ff;box-shadow:0 4px 0 #2f5bc4,0 8px 18px rgba(0,0,0,.4)}
 .stone.chc{background:#ffe7a3;box-shadow:0 4px 0 #b07d12,0 8px 18px rgba(0,0,0,.4)}
 .stone.start{background:#fff;box-shadow:0 4px 0 #8e8e8e,0 0 0 4px var(--gold)}
 .goalst{width:13%;background:none;box-shadow:0 0 30px rgba(255,201,74,.8)}
@@ -156,16 +157,20 @@ textarea{width:100%;min-height:180px;margin-top:8px;border-radius:10px;border:0;
 .die.idle{opacity:.25}.die.spin{animation:spin .18s linear infinite}
 .die i{border-radius:50%}.die i.on{background:#b8283f}
 @keyframes spin{50%{transform:rotate(18deg) scale(1.08)}}
-.slmsg{position:absolute;left:50%;bottom:4%;transform:translate(-50%,20px);opacity:0;display:flex;gap:12px;align-items:center;padding:10px 18px;border-radius:20px;background:rgba(8,14,40,.92);z-index:7;transition:.3s;max-width:90%;font-size:clamp(14px,1.5vw,24px);font-weight:600}
-.slmsg.on{opacity:1;transform:translate(-50%,0)}.slmsg.lad{box-shadow:0 0 0 3px var(--gold)}.slmsg.snk{box-shadow:0 0 0 3px #8e44c9}.slmsg.chc{box-shadow:0 0 0 3px #b07d12}
-.slmsg img{width:64px;height:64px;border-radius:50%;flex:none}
+.slmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-45%) scale(.9);opacity:0;pointer-events:none;width:min(62%,720px);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:22px 26px;border-radius:26px;background:rgba(8,14,40,.96);z-index:8;transition:.3s;box-shadow:0 0 0 4px var(--gold),0 30px 80px rgba(0,0,0,.7)}
+.slmsg.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.slmsg.snk{box-shadow:0 0 0 4px #8e44c9,0 30px 80px rgba(0,0,0,.7)}.slmsg.chc{box-shadow:0 0 0 4px #d9a21c,0 30px 80px rgba(0,0,0,.7)}.slmsg.q{box-shadow:0 0 0 4px #3f8cff,0 30px 80px rgba(0,0,0,.7)}
+.slmsg img{width:clamp(80px,9vw,140px);height:clamp(80px,9vw,140px);border-radius:50%}
+.bc-ic{font-size:clamp(40px,5vw,72px);line-height:1}.bc-who{font-size:clamp(15px,1.4vw,22px);color:var(--mut)}
+.bc-t{font-size:clamp(22px,2.6vw,42px);font-weight:800;line-height:1.15}.bc-t .en{font-size:.6em;color:var(--gold);opacity:1}
+.bc-eff{font-size:clamp(16px,1.6vw,26px);font-weight:700;color:#8de3ad}.bc-eff.neg{color:#ff9aa8}
+.tf{display:flex;gap:14px}.tf span{padding:8px 22px;border-radius:16px;font-size:clamp(18px,1.8vw,28px);font-weight:800}.tf .t{background:#2a7d4f}.tf .f{background:#b8283f}
 .turnbar{display:flex;align-items:center;gap:12px;font-size:clamp(20px,2.2vw,34px)}
 .turnbar>.ph{width:clamp(44px,4.4vw,68px);height:clamp(44px,4.4vw,68px)}.turnbar>.ph img{box-shadow:0 0 0 3px var(--gold)}
 .turnbar .tt{color:var(--gold);font-weight:800;margin-left:8px}
 .srow.cur{background:rgba(255,201,74,.18);border-radius:10px}
 .lgs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0}
 .lg{font-size:12px;border-radius:10px;padding:4px 8px;line-height:1.2}.lg b{display:block;font-size:13px}
-.lg.g{background:rgba(47,138,79,.35)}.lg.r{background:rgba(142,68,201,.35)}.lg.y{background:rgba(176,125,18,.35);grid-column:span 2}
+.lg.b{background:rgba(63,140,255,.35);grid-column:span 2}.lg.g{background:rgba(47,138,79,.35)}.lg.r{background:rgba(142,68,201,.35)}.lg.y{background:rgba(176,125,18,.35);grid-column:span 2}
 .tok .ph{width:100%;height:100%}.tok img{box-shadow:0 0 0 2px var(--gold),0 4px 10px rgba(0,0,0,.5)}
 .tok.win img{box-shadow:0 0 0 3px #fff,0 0 18px var(--gold)}
 .slside{background:rgba(255,255,255,.06);border-radius:20px;padding:12px}
@@ -239,9 +244,10 @@ const MAX=10, GOAL=80, RACE_MS=75000, Q_MS=20000;
 const CPS=[14,30,46,62], BONUS=7, FREEZE_MS=2500;
 const SL_END=20, SL_MS=5*60000;
 const STONES=[null,[7,85],[21,85],[35,85],[49,85],[63,85],[77,85],[91,67],[77,50],[63,50],[49,50],[35,50],[21,50],[7,33],[21,15],[33,15],[45,15],[57,15],[69,15],[80,15],[92,15]];
-const LAD={4:[10,'ช่วยเหลือผู้อื่น','Helping'],9:[17,'ให้อภัย','Forgiving'],12:[14,'อธิษฐาน','Praying']};
-const SNK={11:[3,'โกหก','Lying'],16:[10,'อิจฉา','Jealousy'],19:[7,'หยิ่งยโส','Pride']};
-const CHANCE=[6,13,18];
+const LAD={2:[12,'ช่วยเหลือผู้อื่น','Helping'],5:[9,'อธิษฐาน','Praying'],10:[16,'ให้อภัย','Forgiving'],11:[15,'แบ่งปัน','Sharing']};
+const SNK={14:[3,'อิจฉา','Jealousy'],19:[7,'หยิ่งยโส','Pride']};
+const CHANCE=[6,13,18], QSQ=[4,8,17];
+const TF=[['พระเยซูประสูติที่เมืองเบธเลเฮม','Jesus was born in Bethlehem',1],['พระเยซูประสูติในพระราชวัง','Jesus was born in a palace',0],['มารดาของพระเยซูชื่อมารีย์','Jesus\' mother was named Mary',1],['นักปราชญ์นำของถวายมา 5 อย่าง','The wise men brought five kinds of gifts',0],['ทูตสวรรค์มาบอกข่าวดีแก่คนเลี้ยงแกะ','An angel brought good news to the shepherds',1],['ดาวนำทางคนเลี้ยงแกะไปหาพระกุมาร','A star guided the shepherds to baby Jesus',0],['พระกุมารถูกวางไว้ในรางหญ้า','Baby Jesus was laid in a manger',1],['โยเซฟเป็นชาวประมง','Joseph was a fisherman',0],['"อิมมานูเอล" แปลว่า พระเจ้าทรงสถิตกับเรา','"Immanuel" means God with us',1],['กษัตริย์เฮโรดดีใจที่พระเยซูประสูติ','King Herod was happy that Jesus was born',0],['พระเยซูเสด็จมาเพื่อช่วยเราให้รอดจากบาป','Jesus came to save us from our sins',1],['คริสต์มาสคือวันเกิดของซานตาคลอส','Christmas is Santa Claus\'s birthday',0],['นักปราชญ์เดินทางมาจากทิศตะวันออก','The wise men came from the East',1],['โรงแรมในเบธเลเฮมมีห้องว่างเหลือเยอะ','There was plenty of room at the inn',0],['ยอห์น 3:16 บอกว่าพระเจ้าทรงรักโลก','John 3:16 says God so loved the world',1],['พระเยซูมีสาวก 7 คน','Jesus had 7 disciples',0]];
 const CARDS=[[2,'ช่วยเพื่อนถือของ','You helped a friend carry things'],[1,'แบ่งขนมให้เพื่อน','You shared your snacks'],[2,'ร้องเพลงคริสต์มาสเสียงดังฟังชัด','You sang a carol with joy'],[2,'ให้อภัยคนที่ทำให้เสียใจ','You forgave someone who hurt you'],[1,'อธิษฐานก่อนนอน','You prayed before bed'],[-1,'ลืมอ่านพระคัมภีร์','You forgot your Bible reading'],[-2,'ทะเลาะกับพี่น้อง','You argued with your sibling'],[-1,'พูดโกหก','You told a lie'],[0,'พักหายใจ รอ 3 วินาที','Take a breath: wait 3 seconds','rest'],[3,'ดาวนำทาง! พุ่งไปข้างหน้า','The star guides you forward!']];
 const RACE_PTS=[1000,800,650,500,400,300,250,200,150,100];
 const DEFAULT_Q=`พระเยซูประสูติที่เมืองใด? // In which town was Jesus born? | เบธเลเฮม // Bethlehem | นาซาเร็ธ // Nazareth | เยรูซาเล็ม // Jerusalem | เบธานี // Bethany
@@ -355,7 +361,8 @@ function host(){
       if(n>=GOAL){p.fin=Date.now();S.finishOrder.push(p.pid);p.rank=S.finishOrder.length;sendTo(p);
         if(S.finishOrder.length>=list().length)setTimeout(endRace,800)}
     }
-    if(d.t==='roll'&&S.phase==='sl'&&S.cur===p.pid&&!S.rolling)doRoll(p);
+    if(d.t==='roll'&&S.phase==='sl'&&S.cur===p.pid&&!S.rolling&&!S.qz)doRoll(p);
+    if(d.t==='tf'&&S.phase==='sl'&&S.qz&&S.qz.pid===p.pid)qzResolve(d.v?1:0);
     if(d.t==='ans'&&S.phase==='q'&&p.ans==null&&(d.q|0)===S.qi){
       const i=d.i|0;if(i<0||i>3)return;
       p.ans=i;p.ansAt=Date.now();sendTo(p);drawAnswered();
@@ -372,7 +379,7 @@ function host(){
     if(S.phase==='race')Object.assign(o,{fin:!!p.fin,raceRank:p.rank});
     if(S.phase==='raceEnd')Object.assign(o,{raceRank:p.rank,gain:p.gain});
     if(S.phase==='count')o.next=S.next;
-    if(S.phase==='sl'){const c=players.get(S.cur);Object.assign(o,{pos:p.pos|0,fin:!!p.slFin,slRank:p.slRank|0,myTurn:S.cur===p.pid&&!S.rolling,curName:c?c.name:'',curAv:c?c.av:'',tk:S.turnNo|0})}
+    if(S.phase==='sl'){const c=players.get(S.cur);Object.assign(o,{pos:p.pos|0,fin:!!p.slFin,slRank:p.slRank|0,myTurn:S.cur===p.pid&&!S.rolling&&!S.qz,qzMe:!!(S.qz&&S.qz.pid===p.pid),qzOn:!!S.qz,curName:c?c.name:'',curAv:c?c.av:'',tk:(S.turnNo|0)+(S.qz?'q':'')+(S.rolling?'r':'')})}
     if(S.phase==='slEnd')Object.assign(o,{slRank:p.slRank,gain:p.gain,pos:p.pos|0});
     if(S.phase==='q'){const q=S.qs[S.qi];Object.assign(o,{qi:S.qi,qn:S.qs.length,opts:q.opts,answered:p.ans})}
     if(S.phase==='reveal'){const q=S.qs[S.qi];Object.assign(o,{qi:S.qi,correct:p.ans===q.c,answered:p.ans,right:q.opts[q.c],gain:p.gain})}
@@ -494,34 +501,64 @@ function host(){
       if(!via&&CHANCE.includes(pos)){card=CARDS[Math.random()*CARDS.length|0];if(card[3]==='rest')p.skip=1;pos=Math.max(1,pos+card[0]);jump()}
       pos=Math.min(pos,SL_END);p.pos=pos;
       const who=esc(p.name);
+      if(!via&&!card&&QSQ.includes(pos)){
+        S.feed.unshift(`🎲 ${who} ทอยได้ ${v} · ❓ ช่องคำถาม`);S.feed=S.feed.slice(0,7);
+        pub(base()+'/p/'+p.pid,{t:'mv',roll:v,from,to:pos,q:1,fin:false});slDraw();setTimeout(()=>askQ(p),700);return}
       let ev=`🎲 ${who} ทอยได้ ${v}${auto?' (อัตโนมัติ)':''}`;
       if(via)ev+=via.k==='lad'?` · ✝ พระเยซูยกขึ้น (${esc(via.th)})`:` · 🐍 มารล่อลวง (${esc(via.th)})`;
       if(card)ev+=` · 🎴 ${esc(card[1])}`;
       S.feed.unshift(ev);S.feed=S.feed.slice(0,7);
       if(pos>=SL_END&&!p.slFin){p.slFin=Date.now();S.slFin.push(p.pid);p.slRank=S.slFin.length;S.feed.unshift(`⭐ ${who} ถึงรางหญ้าอันดับ ${p.slRank} · reached the manger #${p.slRank}`)}
       pub(base()+'/p/'+p.pid,{t:'mv',roll:v,from,to:pos,via,card:card?[card[0],card[1],card[2],card[3]||'']:null,fin:!!p.slFin,slRank:p.slRank|0});
-      slBanner(via,card,p);slDraw();
+      bigCard(via,card,p);slDraw();
       const done=S.slFin.length>=Math.min(3,players.size);
-      setTimeout(()=>{if(done)endSL();else nextTurn()},(via||card)?2600:1300);
+      setTimeout(()=>{if(done)endSL();else nextTurn()},(via||card)?3200:1300);
     };
   }
-  function slBanner(via,card,p){const b=$('slmsg');if(!b)return;
+  function bigCard(via,card,p,html){const b=$('slmsg');if(!b)return;
+    if(html){b.className='slmsg on q';b.innerHTML=html;return}
     if(!via&&!card){b.className='slmsg';b.innerHTML='';return}
-    const img=via?(via.k==='lad'?'jesus':'serpent'):'';
-    const txt=via?(via.k==='lad'?B(`✝ พระเยซูยก ${esc(p.name)} ให้สูงขึ้น · ${esc(via.th)}`,`Jesus lifts ${esc(p.name)} up · ${esc(via.en)}`):B(`🐍 มารล่อลวง ${esc(p.name)} ให้ถอยห่างจากพระเจ้า · ${esc(via.th)}`,`The tempter pulls ${esc(p.name)} back · ${esc(via.en)}`))
-      :B(`🎴 ${esc(card[1])}`,esc(card[2]));
-    b.className='slmsg on '+(via?via.k:'chc');b.innerHTML=(img?`<img src="img/${img}.webp" alt="">`:'')+`<span>${txt}</span>`;
-    setTimeout(()=>{if(b.className.includes('on'))b.className='slmsg'},2500)}
+    let h='';
+    if(card){const eff=card[3]==='rest'?B('พัก 1 ตา','Skip next turn'):card[0]>0?B('เดินหน้า '+card[0]+' ช่อง','Move forward '+card[0]):card[0]<0?B('ถอยหลัง '+(-card[0])+' ช่อง','Move back '+(-card[0])):'';
+      h+=`<div class="bc-ic">🎴</div><div class="bc-who">${B(esc(p.name)+' ได้การ์ดเสี่ยงโชค',esc(p.name)+' drew a chance card')}</div><div class="bc-t">${B(esc(card[1]),esc(card[2]))}</div><div class="bc-eff ${card[0]<0?'neg':''}">${eff}</div>`}
+    if(via)h+=`<img src="img/${via.k==='lad'?'jesus':'serpent'}.webp" alt=""><div class="bc-t">${via.k==='lad'?B(`พระเยซูยก ${esc(p.name)} ให้สูงขึ้น`,`Jesus lifts ${esc(p.name)} up`):B(`มารล่อลวง ${esc(p.name)} ให้ถอยห่างจากพระเจ้า`,`The tempter pulls ${esc(p.name)} away from God`)}</div><div class="bc-eff ${via.k==='snk'?'neg':''}">${via.k==='lad'?B('บันได: '+esc(via.th),'Ladder: '+esc(via.en)):B('งู: '+esc(via.th),'Snake: '+esc(via.en))}</div>`;
+    b.className='slmsg on '+(via?via.k:'chc');b.innerHTML=h;
+    clearTimeout(S.bcT);S.bcT=setTimeout(()=>{b.className='slmsg'},3000)}
+  const QZ_MS=15000;
+  function askQ(p){
+    if(S.phase!=='sl')return;
+    const q=TF[Math.random()*TF.length|0];S.qz={pid:p.pid,q,end:Date.now()+QZ_MS};
+    sendAll();slDraw();
+    const draw=()=>{if(!S.qz)return;const l=Math.max(0,Math.ceil((S.qz.end-Date.now())/1000));
+      bigCard(null,null,p,`<div class="bc-ic">❓</div><div class="bc-who">${B('คำถามของ '+esc(p.name)+' · ตอบบนมือถือ',esc(p.name)+"'s question · answer on your phone")}</div><div class="bc-t">${B('“'+esc(q[0])+'”','“'+esc(q[1])+'”')}</div><div class="tf"><span class="t">✓ ${B('ถูก','True')}</span><span class="f">✗ ${B('ผิด','False')}</span></div><div class="bc-eff">${B('ตอบถูกเดินหน้า 2 ช่อง','Right answer = 2 squares forward')} · ${l}s</div>`);
+      S.qzD=setTimeout(draw,500)};draw();
+    S.qzT=setTimeout(()=>qzResolve(null),QZ_MS);
+  }
+  function qzResolve(v){
+    if(!S.qz)return;clearTimeout(S.qzT);clearTimeout(S.qzD);
+    const{q,pid}=S.qz;S.qz=null;const p=players.get(pid);if(!p){nextTurn();return}
+    const ok=v!==null&&(!!v)===!!q[2];
+    let pos=p.pos|0,via=null;
+    if(ok){pos=Math.min(SL_END,pos+2);if(pos<SL_END){if(LAD[pos]){via={k:'lad',th:LAD[pos][1],en:LAD[pos][2]};pos=LAD[pos][0]}else if(SNK[pos]){via={k:'snk',th:SNK[pos][1],en:SNK[pos][2]};pos=SNK[pos][0]}}}
+    p.pos=pos;const who=esc(p.name);
+    S.feed.unshift(`❓ ${who} ${ok?'ตอบถูก +2 · correct':v===null?'หมดเวลา · time up':'ตอบผิด · wrong'}`);S.feed=S.feed.slice(0,7);
+    if(pos>=SL_END&&!p.slFin){p.slFin=Date.now();S.slFin.push(p.pid);p.slRank=S.slFin.length;S.feed.unshift(`⭐ ${who} ถึงรางหญ้าอันดับ ${p.slRank}`)}
+    bigCard(null,null,p,`<div class="bc-ic">${ok?'🎉':'🕯️'}</div><div class="bc-who">${ok?B(who+' ตอบถูก!',who+' is right!'):v===null?B(who+' หมดเวลา','Time is up'):B(who+' ตอบผิด',who+' is wrong')}</div><div class="bc-t">${B('“'+esc(q[0])+'”','“'+esc(q[1])+'”')}</div><div class="bc-eff ${q[2]?'':'neg'}">${B('คำตอบ: '+(q[2]?'ถูก ✓':'ผิด ✗'),'Answer: '+(q[2]?'True':'False'))}${ok?' · '+B('เดินหน้า 2 ช่อง','2 squares forward'):''}</div>`);
+    pub(base()+'/p/'+p.pid,{t:'qr',ok,timeout:v===null,a:q[2],to:pos,fin:!!p.slFin,slRank:p.slRank|0,via});
+    slDraw();sendAll();
+    const done=S.slFin.length>=Math.min(3,players.size);
+    setTimeout(()=>{const b=$('slmsg');if(b)b.className='slmsg';if(via)bigCard(via,null,p);setTimeout(()=>{if(done)endSL();else nextTurn()},via?3000:200)},2800);
+  }
   function startSL(){
-    S.phase='sl';S.slStart=Date.now();S.slFin=[];S.feed=[];S.rolling=false;S.turnNo=0;
+    S.phase='sl';S.slStart=Date.now();S.slFin=[];S.feed=[];S.rolling=false;S.turnNo=0;S.qz=null;
     players.forEach(p=>{p.pos=1;p.slFin=0;p.slRank=0;p.gain=0;p.skip=0});
     S.order=shuffle([...players.keys()]);S.ti=-1;S.cur=null;
     renderSL();nextTurn();S.timer=setTimeout(endSL,SL_MS);
     const tick=()=>{if(S.phase!=='sl')return;const t=$('slt');if(t){const l=Math.max(0,SL_MS-(Date.now()-S.slStart));t.textContent=Math.floor(l/60000)+':'+String(Math.floor(l/1000)%60).padStart(2,'0')}
-      const tt=$('turnT');if(tt)tt.textContent=S.rolling?'🎲':Math.max(0,Math.ceil((S.turnEnd-Date.now())/1000))+'s';S.raf=setTimeout(tick,250)};tick();
+      const tt=$('turnT');if(tt)tt.textContent=S.qz?'❓':S.rolling?'🎲':Math.max(0,Math.ceil((S.turnEnd-Date.now())/1000))+'s';S.raf=setTimeout(tick,250)};tick();
   }
   function endSL(){
-    if(S.phase!=='sl')return;clearTimeout(S.timer);clearTimeout(S.raf);clearTimeout(S.turnT);S.cur=null;
+    if(S.phase!=='sl')return;clearTimeout(S.timer);clearTimeout(S.raf);clearTimeout(S.turnT);clearTimeout(S.qzT);clearTimeout(S.qzD);S.qz=null;S.cur=null;
     const order=list().sort((a,b)=>(a.slFin&&b.slFin)?a.slFin-b.slFin:a.slFin?-1:b.slFin?1:(b.pos|0)-(a.pos|0));
     order.forEach((p,i)=>{p.slRank=i+1;p.gain=(p.pos|0)>0?(RACE_PTS[i]||100):0;p.score+=p.gain});
     S.phase='slEnd';sendAll();
@@ -546,15 +583,15 @@ function host(){
     let stones='';
     for(let n=1;n<=SL_END;n++){const[x,y]=XY(n);
       if(n===SL_END){stones+=`<div class="stone goalst" style="left:${x}%;top:${y}%"><img src="img/manger.webp" alt=""><b>20</b></div>`;continue}
-      const cls=LAD[n]?'lad':SNK[n]?'snk':CHANCE.includes(n)?'chc':n===1?'start':'';
-      const ic=LAD[n]?'🪜':SNK[n]?'🐍':CHANCE.includes(n)?'🎴':'';
+      const cls=LAD[n]?'lad':SNK[n]?'snk':CHANCE.includes(n)?'chc':QSQ.includes(n)?'qsq':n===1?'start':'';
+      const ic=LAD[n]?'🪜':SNK[n]?'🐍':CHANCE.includes(n)?'🎴':QSQ.includes(n)?'❓':'';
       stones+=`<div class="stone ${cls}" style="left:${x}%;top:${y}%"><b>${n}</b>${ic?`<em>${ic}</em>`:''}</div>`;
     }
     const deco=[['angel',6,9,13],['lamb',14,66,11],['camel',93,89,13],['shepherd',4,62,10]];
     for(const[a,v]of Object.entries(LAD)){const[x1,y1]=XY(+a),[x2,y2]=XY(v[0]);deco.push(['jesus',(x1+x2)/2+5,(y1+y2)/2+1,9.5])}
     for(const[a,v]of Object.entries(SNK)){const[x1,y1]=XY(+a),[x2,y2]=XY(v[0]);deco.push(['serpent',(x1+x2)/2-5,(y1+y2)/2+2,9])}
     const decos=deco.map(([i,x,y,h])=>`<img class="deco" src="img/${i}.webp" alt="" style="left:${x}%;top:${y}%;height:${h*2}%">`).join('');
-    const lg=Object.entries(LAD).map(([a,v])=>`<div class="lg g"><b>🪜 ${a}→${v[0]}</b><span>${B(v[1],v[2])}</span></div>`).join('')+Object.entries(SNK).map(([a,v])=>`<div class="lg r"><b>🐍 ${a}→${v[0]}</b><span>${B(v[1],v[2])}</span></div>`).join('')+`<div class="lg y"><b>🎴 ${CHANCE.join(', ')}</b><span>${B('การ์ดเสี่ยงโชค','Chance card')}</span></div>`;
+    const lg=Object.entries(LAD).map(([a,v])=>`<div class="lg g"><b>🪜 ${a}→${v[0]}</b><span>${B(v[1],v[2])}</span></div>`).join('')+Object.entries(SNK).map(([a,v])=>`<div class="lg r"><b>🐍 ${a}→${v[0]}</b><span>${B(v[1],v[2])}</span></div>`).join('')+`<div class="lg y"><b>🎴 ${CHANCE.join(', ')}</b><span>${B('การ์ดเสี่ยงโชค','Chance card')}</span></div><div class="lg b"><b>❓ ${QSQ.join(', ')}</b><span>${B('ตอบคำถาม ถูก/ผิด','True or false question')}</span></div>`;
     stage.innerHTML=`<div class="rhead"><div class="turnbar" id="turnbar"></div><div class="die idle" id="die"></div><span class="timer" id="slt"></span></div>
       <div class="slwrap"><div class="slboard"><svg viewBox="0 0 200 100">${svg}</svg>${decos}${stones}
         <span class="place" style="left:7%;top:97%">เริ่ม · Start</span><div id="toks"></div><div class="slmsg" id="slmsg"></div></div>
@@ -576,7 +613,7 @@ function host(){
     const r=$('slrank');if(r)r.innerHTML=L.slice().sort((a,b)=>(a.slFin&&b.slFin)?a.slFin-b.slFin:a.slFin?-1:b.slFin?1:(b.pos|0)-(a.pos|0)).map(p=>`<div class="srow ${S.cur===p.pid?'cur':''}">${pic(p.av)}<span>${esc(p.name)}</span><b>${p.slFin?'⭐':p.pos|0}</b></div>`).join('');
     const f=$('feed');if(f)f.innerHTML=S.feed.map(e=>`<div>${e}</div>`).join('');
     const tb=$('turnbar');const c=players.get(S.cur);
-    if(tb)tb.innerHTML=c?`${pic(c.av)}<div><b>${B('🎲 ตาของ '+esc(c.name),esc(c.name)+"'s turn: roll on your phone!")}</b></div><span class="tt" id="turnT"></span>`:'';
+    if(tb)tb.innerHTML=c?`${pic(c.av)}<div><b>${S.qz?B('❓ '+esc(c.name)+' กำลังตอบคำถาม',esc(c.name)+' is answering a question'):B('🎲 ตาของ '+esc(c.name),esc(c.name)+"'s turn: roll on your phone!")}</b></div><span class="tt" id="turnT"></span>`:'';
   }
   function final(){
     S.phase='final';sendAll();
@@ -673,6 +710,7 @@ function player(code){
     if(!d||typeof d!=='object'||stopped)return;
     if(d.t==='rejoin'){sendJoin();return}
     if(d.t==='mv'){slResult(d);return}
+    if(d.t==='qr'){qrResult(d);return}
     if(d.t==='nope'){stopped=true;joined=false;st=null;header();const w=Array.isArray(d.why)?d.why:[String(d.why||''),''];
       view.innerHTML=`<h2>${B('เข้าไม่ได้','Cannot join')}</h2><p>${B(esc(w[0]),esc(w[1]))}</p><button class="btn" id="rj">${B('ลองใหม่','Try again')}</button>`;$('rj').onclick=()=>{stopped=false;joinForm()};return}
     if(d.t!=='s')return;
@@ -715,10 +753,20 @@ function player(code){
       setTimeout(()=>{inQ=false;sendTaps(true);if(st.phase==='race'){if(taps>=GOAL)view.innerHTML=doneHtml(0);else drawRace()}else draw()},ok?900:FREEZE_MS);
     });
   }
+  function qrResult(d){
+    slBusy=true;st.pos=d.to;st.fin=d.fin;st.slRank=d.slRank;
+    view.innerHTML=`<div class="res">${d.ok?'🎉':d.timeout?'⌛':'🕯️'}</div><h2>${d.ok?B('ตอบถูก! เดินหน้า 2 ช่อง','Correct! 2 squares forward'):d.timeout?B('หมดเวลา','Time is up'):B('ตอบผิด อยู่ที่เดิม','Wrong: stay where you are')}</h2><p>${B('คำตอบคือ '+(d.a?'ถูก ✓':'ผิด ✗'),'The answer is '+(d.a?'True':'False'))}</p><p>${B('ตอนนี้อยู่ช่อง '+d.to,'Now on square '+d.to)}</p>`;
+    setTimeout(()=>{slBusy=false;if(st.phase==='sl')slView()},3000);
+  }
   function slView(){
     if(st.phase!=='sl'||slBusy)return;
+    if(st.qzMe){view.innerHTML=`<h2>❓ ${B('อ่านคำถามบนจอใหญ่!','Read the question on the big screen!')}</h2><p>${B('แล้วเลือกคำตอบ','Then choose your answer')}</p><div class="pans" style="grid-template-columns:1fr"><button class="o1" data-v="1"><span class="sh">✓</span>${B('ถูก','True')}</button><button class="o0" data-v="0"><span class="sh">✗</span>${B('ผิด','False')}</button></div>`;
+      if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(x){}
+      view.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(slBusy)return;slBusy=true;up({t:'tf',v:+b.dataset.v});view.innerHTML=`<div class="res">${b.dataset.v==='1'?'✓':'✗'}</div><h2>${B('ส่งคำตอบแล้ว ดูเฉลยที่จอใหญ่','Answer sent: watch the big screen')}</h2>`;setTimeout(()=>{if(slBusy){slBusy=false;slView()}},16000)});
+      return}
     if(st.fin){view.innerHTML=`<div class="res">⭐</div><h2>${B('ถึงรางหญ้าแล้ว!','You reached the manger!')}</h2><p>${B('อันดับที่ '+(st.slRank||''),'Place #'+(st.slRank||''))}</p>`;return}
     const top=`<p>${B(`ตัวคุณอยู่ช่อง ${st.pos|0} / ${SL_END}`,`You are on square ${st.pos|0} of ${SL_END}`)}</p><div class="prog"><i style="width:${(st.pos|0)/SL_END*100}%"></i></div>`;
+    if(st.qzOn){view.innerHTML=`<p>${B(`ตัวคุณอยู่ช่อง ${st.pos|0} / ${SL_END}`,`You are on square ${st.pos|0} of ${SL_END}`)}</p><span class="hero">${pic(st.curAv)}</span><h2>❓ ${B(esc(st.curName)+' กำลังตอบคำถาม',esc(st.curName)+' is answering a question')}</h2><p>${B('ช่วยลุ้นที่จอใหญ่','Watch the big screen')}</p>`;return}
     if(st.myTurn){
       view.innerHTML=top+`<button class="tap" id="roll"><span style="font-size:110px;line-height:1">🎲</span>${B('ถึงตาคุณ! แตะเพื่อทอย','Your turn! Tap to roll')}</button>`;
       if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(x){}
@@ -731,6 +779,7 @@ function player(code){
   }
   function slResult(d){
     if(st.phase!=='sl')return;
+    if(d.q){st.pos=d.to;slBusy=false;view.innerHTML=`<div class="res">🎲 ${d.roll}</div><h2>❓ ${B('ตกช่องคำถาม!','Question square!')}</h2><p>${B('ดูคำถามที่จอใหญ่','Look at the big screen')}</p>`;return}
     slBusy=true;st.pos=d.to;st.fin=d.fin;st.slRank=d.slRank;
     let html=`<div class="res">🎲 ${d.roll}</div><h2>${B('ทอยได้ '+d.roll,'You rolled '+d.roll)}</h2>`;
     if(d.card)html+=`<h2>🎴 ${B('การ์ดเสี่ยงโชค','Chance card')}</h2><p style="color:var(--ink);font-size:20px">${B(esc(d.card[1]),esc(d.card[2]))}</p>`;
