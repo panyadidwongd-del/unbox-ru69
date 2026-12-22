@@ -124,20 +124,29 @@ textarea{width:100%;min-height:180px;margin-top:8px;border-radius:10px;border:0;
 .gcard img{width:120px;height:120px;border-radius:50%}
 .gcard span{font-size:15px;font-weight:400;color:var(--mut)}
 .slwrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:16px;align-items:start}
-.slboard{position:relative;aspect-ratio:2/1;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(5,1fr)}
-.cell{position:relative;border:1px solid rgba(255,255,255,.08);background:#18275a;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow:hidden}
-.cell:nth-child(odd){background:#1e3170}
-.cell i{position:absolute;top:3px;left:6px;font-style:normal;font-size:clamp(10px,.9vw,14px);color:var(--mut)}
-.cell em{font-style:normal;font-size:clamp(14px,1.6vw,26px);line-height:1}
-.cell small{font-size:clamp(8px,.7vw,11px);color:var(--ink);opacity:.8;text-align:center;line-height:1.1}
-.cell.lad{background:#245c3e}.cell.snk{background:#6e1d2d}.cell.chc{background:#7a5a12}.cell.end{background:var(--gold)}
-.cell.end i{color:#2a1a00}
-.slboard svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.lline{stroke:#ffd96b;stroke-width:5;stroke-dasharray:2 1.2;vector-effect:non-scaling-stroke;opacity:.85;stroke-linecap:round}
-.sline{stroke:#ff5c74;stroke-width:6;fill:none;vector-effect:non-scaling-stroke;opacity:.6;stroke-linecap:round}
+.slboard{position:relative;aspect-ratio:2/1;border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#0d1a45 0%,#1c2a63 55%,#4a3a52 80%,#6b4a35 100%);box-shadow:0 20px 50px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,201,74,.35)}
+.slboard svg{position:absolute;inset:0;width:100%;height:100%}
+.hill{fill:#2b2244;opacity:.9}.hill2{fill:#3a2a2e}
+.road{fill:none;stroke:#d9b27a;stroke-width:9;stroke-linejoin:round;stroke-linecap:round;opacity:.55}
+.roadline{fill:none;stroke:#fff3d6;stroke-width:.8;stroke-dasharray:3 3;opacity:.55}
+.rail{stroke:#ffd96b;stroke-width:1.6;stroke-linecap:round;filter:drop-shadow(0 0 1.5px #ffe9a8)}.rung{stroke:#ffd96b;stroke-width:1.2}
+.sbody{fill:none;stroke:#5b2a86;stroke-width:4.4;stroke-linecap:round}.sspot{fill:none;stroke:#7fd18b;stroke-width:1.5;stroke-dasharray:1.5 3;stroke-linecap:round}.shead{fill:#5b2a86}
+.stone{position:absolute;width:8%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#fbf2dc;box-shadow:0 4px 0 #b08a4f,0 8px 18px rgba(0,0,0,.4);display:grid;place-items:center}
+.stone b{font-size:clamp(16px,2.4vw,40px);font-weight:800;color:#3b2a14;line-height:1}
+.stone em{position:absolute;top:-22%;right:-18%;font-style:normal;font-size:clamp(14px,1.6vw,26px)}
+.stone.lad{background:#c8f0d2;box-shadow:0 4px 0 #2f8a4f,0 8px 18px rgba(0,0,0,.4)}
+.stone.snk{background:#ffd0d4;box-shadow:0 4px 0 #b0303c,0 8px 18px rgba(0,0,0,.4)}
+.stone.chc{background:#ffe7a3;box-shadow:0 4px 0 #b07d12,0 8px 18px rgba(0,0,0,.4)}
+.stone.start{background:#fff;box-shadow:0 4px 0 #8e8e8e,0 0 0 4px var(--gold)}
+.goalst{width:13%;background:none;box-shadow:0 0 30px rgba(255,201,74,.8)}
+.goalst img{width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 0 0 4px var(--gold)}
+.goalst b{position:absolute;bottom:-10%;background:var(--gold);color:#2a1a00;border-radius:99px;padding:0 10px;font-size:clamp(14px,1.6vw,24px)}
+.slab{position:absolute;transform:translate(-50%,0);font-size:clamp(9px,.8vw,13px);font-weight:600;padding:1px 7px;border-radius:99px;white-space:nowrap}
+.slab.g{background:#2f8a4f;color:#fff}.slab.r{background:#b0303c;color:#fff}.slab.y{background:#b07d12;color:#fff}
+.place{position:absolute;transform:translate(-50%,-50%);font-size:clamp(10px,.9vw,14px);color:var(--gold);font-weight:600;white-space:nowrap}
+.deco{position:absolute;transform:translate(-50%,-50%);border-radius:50%;opacity:.95;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
 #toks{position:absolute;inset:0;pointer-events:none}
-.tok{position:absolute;width:clamp(28px,3.4vw,50px);height:clamp(28px,3.4vw,50px);transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease}
+.tok{position:absolute;width:clamp(26px,3vw,46px);height:clamp(26px,3vw,46px);transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease;z-index:3}
 .tok .ph{width:100%;height:100%}.tok img{box-shadow:0 0 0 2px var(--gold),0 4px 10px rgba(0,0,0,.5)}
 .tok.win img{box-shadow:0 0 0 3px #fff,0 0 18px var(--gold)}
 .slside{background:rgba(255,255,255,.06);border-radius:20px;padding:12px}
@@ -147,6 +156,9 @@ textarea{width:100%;min-height:180px;margin-top:8px;border-radius:10px;border:0;
 #feed{font-size:14px;color:var(--mut);display:flex;flex-direction:column;gap:3px;min-height:60px}
 #feed div:first-child{color:var(--ink)}
 .hint{font-size:13px;color:var(--mut);margin:10px 0}
+.legend{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.legend div{display:flex;gap:8px;align-items:center;font-size:13px}
+.legend img{width:46px;height:46px;border-radius:50%;flex:none}
 @media(max-width:900px){.slwrap{grid-template-columns:1fr}}
 </style>
 <main id="host" class="hide">
@@ -206,11 +218,12 @@ const AV_IDS=AV.map(a=>a[0]);
 const SHAPES=['▲','◆','●','■'];
 const MAX=10, GOAL=80, RACE_MS=75000, Q_MS=20000;
 const CPS=[14,30,46,62], BONUS=7, FREEZE_MS=2500;
-const SL_END=50, SL_MS=7*60000;
-const LAD={4:[14,'ช่วยเหลือผู้อื่น','Helping others'],9:[21,'อธิษฐาน','Praying'],20:[29,'ให้อภัย','Forgiving'],28:[38,'แบ่งปัน','Sharing'],36:[44,'รักเพื่อนบ้าน','Loving your neighbour']};
-const SNK={19:[8,'อิจฉา','Jealousy'],26:[12,'โกหก','Lying'],32:[23,'โกรธ','Anger'],43:[34,'โลภ','Greed'],48:[39,'หยิ่งยโส','Pride']};
-const CHANCE=[6,15,24,31,40,46];
-const CARDS=[[3,'ช่วยเพื่อนถือของ','You helped a friend carry things'],[2,'แบ่งขนมให้เพื่อน','You shared your snacks'],[4,'ร้องเพลงคริสต์มาสเสียงดังฟังชัด','You sang a carol with joy'],[3,'ให้อภัยคนที่ทำให้เสียใจ','You forgave someone who hurt you'],[2,'อธิษฐานก่อนนอน','You prayed before bed'],[-2,'ลืมอ่านพระคัมภีร์','You forgot your Bible reading'],[-3,'ทะเลาะกับพี่น้อง','You argued with your sibling'],[-2,'พูดโกหก','You told a lie'],[0,'พักหายใจ รอ 3 วินาที','Take a breath: wait 3 seconds','rest'],[5,'ดาวนำทาง! พุ่งไปข้างหน้า','The star guides you forward!']];
+const SL_END=20, SL_MS=5*60000;
+const STONES=[null,[7,85],[21,85],[35,85],[49,85],[63,85],[77,85],[91,67],[77,50],[63,50],[49,50],[35,50],[21,50],[7,33],[21,15],[33,15],[45,15],[57,15],[69,15],[80,15],[92,15]];
+const LAD={4:[10,'ช่วยเหลือผู้อื่น','Helping'],9:[17,'ให้อภัย','Forgiving'],12:[14,'อธิษฐาน','Praying']};
+const SNK={11:[3,'โกหก','Lying'],16:[10,'อิจฉา','Jealousy'],19:[7,'หยิ่งยโส','Pride']};
+const CHANCE=[6,13,18];
+const CARDS=[[2,'ช่วยเพื่อนถือของ','You helped a friend carry things'],[1,'แบ่งขนมให้เพื่อน','You shared your snacks'],[2,'ร้องเพลงคริสต์มาสเสียงดังฟังชัด','You sang a carol with joy'],[2,'ให้อภัยคนที่ทำให้เสียใจ','You forgave someone who hurt you'],[1,'อธิษฐานก่อนนอน','You prayed before bed'],[-1,'ลืมอ่านพระคัมภีร์','You forgot your Bible reading'],[-2,'ทะเลาะกับพี่น้อง','You argued with your sibling'],[-1,'พูดโกหก','You told a lie'],[0,'พักหายใจ รอ 3 วินาที','Take a breath: wait 3 seconds','rest'],[3,'ดาวนำทาง! พุ่งไปข้างหน้า','The star guides you forward!']];
 const RACE_PTS=[1000,800,650,500,400,300,250,200,150,100];
 const DEFAULT_Q=`พระเยซูประสูติที่เมืองใด? // In which town was Jesus born? | เบธเลเฮม // Bethlehem | นาซาเร็ธ // Nazareth | เยรูซาเล็ม // Jerusalem | เบธานี // Bethany
 มารดาของพระเยซูชื่ออะไร? // What was the name of Jesus' mother? | มารีย์ // Mary | มารธา // Martha | เอลีซาเบธ // Elizabeth | ซาราห์ // Sarah
@@ -358,7 +371,7 @@ function host(){
   function countdown(next,sec){
     S.phase='count';S.next=next;S.countEnd=Date.now()+sec*1000;sendAll();
     const tick=()=>{const l=Math.ceil((S.countEnd-Date.now())/1000);
-      stage.innerHTML=`<div class="big"><p>${next==='sl'?B('บันไดงูคริสต์มาส','Christmas Snakes & Ladders'):next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซเรื่องคริสต์มาส','Round 2 · The Christmas Story Quiz')}</p><div class="n">${l>0?l:'GO!'}</div><p>${next==='sl'?B('ตอบคำถามบนมือถือ ถูกเดิน 2 ช่อง ผิดเดิน 1 ช่อง ระวังงู มองหาบันได!','Answer on your phone: right = 2 squares, wrong = 1. Watch out for snakes, look for ladders!'):next==='race'?B('แตะมือถือรัว ๆ ระหว่างทางจะมีคำถาม 4 ข้อ ตอบถูกได้พุ่งไปข้างหน้า ตอบผิดต้องหยุดรอ','Tap fast! You will get 4 questions on the way: right answers boost you forward, wrong ones make you wait.'):B('อ่านคำถามบนจอนี้ แล้วกดคำตอบบนมือถือ · ถูกและเร็วได้คะแนนมากกว่า','Read the question here and answer on your phone. Faster correct answers score more.')}</p></div>`;
+      stage.innerHTML=`<div class="big"><p>${next==='sl'?B('บันไดงูคริสต์มาส','Christmas Snakes & Ladders'):next==='race'?B('ตามดาวไปรางหญ้า','Race to the Manger'):B('รอบที่ 2 · ควิซเรื่องคริสต์มาส','Round 2 · The Christmas Story Quiz')}</p><div class="n">${l>0?l:'GO!'}</div><p>${next==='sl'?B('ตอบคำถามบนมือถือ ถูกเดิน 2 ผิดเดิน 1 · บันไดคือพระเยซูยกเราขึ้น · งูคือมารที่ล่อลวงเรา','Answer on your phone: right = 2, wrong = 1. Ladders: Jesus lifts us up. Snakes: the tempter pulls us back.'):next==='race'?B('แตะมือถือรัว ๆ ระหว่างทางจะมีคำถาม 4 ข้อ ตอบถูกได้พุ่งไปข้างหน้า ตอบผิดต้องหยุดรอ','Tap fast! You will get 4 questions on the way: right answers boost you forward, wrong ones make you wait.'):B('อ่านคำถามบนจอนี้ แล้วกดคำตอบบนมือถือ · ถูกและเร็วได้คะแนนมากกว่า','Read the question here and answer on your phone. Faster correct answers score more.')}</p></div>`;
       if(Date.now()<S.countEnd)S.timer=setTimeout(tick,200);else (next==='race'?startRace:next==='sl'?startSL:nextQ)()};
     tick();
   }
@@ -420,7 +433,7 @@ function host(){
     S.phase='menu';clearTimeout(S.timer);cancelAnimationFrame(S.raf);sendAll();
     const card=(id,img,th,en,dth,den)=>`<button class="gcard" id="${id}"><img src="img/${img}.webp" alt=""><b>${B(th,en)}</b><span>${B(dth,den)}</span></button>`;
     stage.innerHTML=`<div class="big"><h2>${B('เลือกเกม','Choose a game')}</h2><p>${B(`ผู้เล่น ${players.size} คน · คะแนนสะสมข้ามทุกเกม`,`${players.size} players · scores add up across games`)}</p></div>
-      <div class="gmenu">${card('gRace','camel','ตามดาวไปรางหญ้า','Race to the Manger','แตะรัว ๆ ตอบคำถามระหว่างทาง · ~3 นาที','Tap fast, answer on the way · ~3 min')}${card('gSL','lamb','บันไดงูคริสต์มาส','Christmas Snakes & Ladders','ตอบถูกเดิน 2 ผิดเดิน 1 · การ์ดเสี่ยงโชค · ~7 นาที','Right = 2 steps, wrong = 1 · chance cards · ~7 min')}</div>
+      <div class="gmenu">${card('gRace','camel','ตามดาวไปรางหญ้า','Race to the Manger','แตะรัว ๆ ตอบคำถามระหว่างทาง · ~3 นาที','Tap fast, answer on the way · ~3 min')}${card('gSL','lamb','บันไดงูคริสต์มาส','Christmas Snakes & Ladders','20 ช่อง · ตอบถูกเดิน 2 ผิดเดิน 1 · ~5 นาที','20 squares · right = 2, wrong = 1 · ~5 min')}</div>
       <div class="hostctl" style="margin:0 0 14px"><button class="btn w" id="toFinal">${B('ประกาศผลรวม 🏆','Final results')}</button><button class="ghost" id="toLobby">${B('กลับห้องรอ (ให้คนเข้าเพิ่ม)','Back to lobby')}</button></div>
       ${players.size?boardHtml(false):''}`;
     $('gRace').onclick=()=>countdown('race',3);
@@ -437,7 +450,7 @@ function host(){
     pos=Math.min(pos,SL_END);p.pos=pos;
     const who=esc(p.name);
     let ev=ok?`✓ ${who} +2`:`${who} +1`;
-    if(via)ev+=via.k==='lad'?` · 🪜 ${esc(via.th)}`:` · 🐍 ${esc(via.th)}`;
+    if(via)ev+=via.k==='lad'?` · ✝ พระเยซูยกขึ้น (${esc(via.th)})`:` · 🐍 มารล่อลวง (${esc(via.th)})`;
     if(card)ev+=` · 🎴 ${esc(card[1])}`;
     S.feed.unshift(ev);S.feed=S.feed.slice(0,7);
     if(pos>=SL_END&&!p.slFin){p.slFin=Date.now();S.slFin.push(p.pid);p.slRank=S.slFin.length;S.feed.unshift(`⭐ ${who} ${'ถึงรางหญ้าเป็นอันดับ '+p.slRank}`);
@@ -461,29 +474,45 @@ function host(){
       <div class="hostctl"><button class="btn" id="go">${B('กลับเมนูเกม ▶','Back to games')}</button></div>`;
     $('go').onclick=menu;
   }
-  const cellXY=n=>{const k=Math.max(1,Math.min(SL_END,n))-1,r=Math.floor(k/10),c=r%2?9-k%10:k%10;return[(c+.5)*10,(4-r+.5)*20]};
+  const XY=n=>STONES[Math.max(1,Math.min(SL_END,n))];
+  function ladderSvg(a,b){const[x1,y1]=[a[0]*2,a[1]],[x2,y2]=[b[0]*2,b[1]];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L*2.6,ny=dx/L*2.6;
+    let g=`<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" class="rail"/><line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" class="rail"/>`;
+    const k=Math.max(3,Math.round(L/6));for(let i=1;i<k;i++){const t=i/k,cx=x1+dx*t,cy=y1+dy*t;g+=`<line x1="${cx+nx}" y1="${cy+ny}" x2="${cx-nx}" y2="${cy-ny}" class="rung"/>`}return g}
+  function snakeSvg(a,b){const[x1,y1]=[a[0]*2,a[1]],[x2,y2]=[b[0]*2,b[1]];const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+    let d=`M${x1} ${y1}`;const seg=4;for(let i=1;i<=seg;i++){const t=(i-.5)/seg,w=(i%2?7:-7);const cx=x1+dx*t+nx*w,cy=y1+dy*t+ny*w;const ex=x1+dx*i/seg,ey=y1+dy*i/seg;d+=` Q${cx} ${cy} ${ex} ${ey}`}
+    const hx=x1,hy=y1;return `<path d="${d}" class="sbody"/><path d="${d}" class="sspot"/><circle cx="${hx}" cy="${hy}" r="3.6" class="shead"/><circle cx="${hx-1.3}" cy="${hy-1}" r="1.1" fill="#fff"/><circle cx="${hx+1.3}" cy="${hy-1}" r="1.1" fill="#fff"/><circle cx="${hx-1.3}" cy="${hy-1}" r=".5" fill="#111"/><circle cx="${hx+1.3}" cy="${hy-1}" r=".5" fill="#111"/>`}
   function renderSL(){
-    let cells='';
-    for(let r=4;r>=0;r--)for(let c=0;c<10;c++){const n=r*10+(r%2?10-c:c+1);
-      const cls=LAD[n]?'lad':SNK[n]?'snk':CHANCE.includes(n)?'chc':n===SL_END?'end':'';
-      const ic=LAD[n]?'🪜':SNK[n]?'🐍':CHANCE.includes(n)?'🎴':n===SL_END?'⭐':'';
-      const lb=LAD[n]?LAD[n][1]:SNK[n]?SNK[n][1]:CHANCE.includes(n)?'เสี่ยงโชค':'';
-      cells+=`<div class="cell ${cls}"><i>${n}</i><em>${ic}</em><small>${lb}</small></div>`}
-    let svg='';
-    for(const[a,v]of Object.entries(LAD)){const[x1,y1]=cellXY(+a),[x2,y2]=cellXY(v[0]);svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="lline"/>`}
-    for(const[a,v]of Object.entries(SNK)){const[x1,y1]=cellXY(+a),[x2,y2]=cellXY(v[0]);const mx=(x1+x2)/2+6,my=(y1+y2)/2;svg+=`<path d="M${x1} ${y1} Q${mx+8} ${my-8} ${mx} ${my} T${x2} ${y2}" class="sline"/>`}
+    const road=STONES.slice(1).map(([x,y])=>`${x*2},${y}`).join(' ');
+    let svg=`<path d="M0 78 Q30 66 60 74 T120 70 T200 72 L200 100 L0 100Z" class="hill"/><path d="M0 88 Q40 80 90 86 T200 84 L200 100 L0 100Z" class="hill2"/>
+      <polyline points="${road}" class="road"/><polyline points="${road}" class="roadline"/>`;
+    for(const[a,v]of Object.entries(LAD))svg+=ladderSvg(XY(+a),XY(v[0]));
+    for(const[a,v]of Object.entries(SNK))svg+=snakeSvg(XY(+a),XY(v[0]));
+    let stones='';
+    for(let n=1;n<=SL_END;n++){const[x,y]=XY(n);
+      if(n===SL_END){stones+=`<div class="stone goalst" style="left:${x}%;top:${y}%"><img src="img/manger.webp" alt=""><b>20</b></div>`;continue}
+      const cls=LAD[n]?'lad':SNK[n]?'snk':CHANCE.includes(n)?'chc':n===1?'start':'';
+      const ic=LAD[n]?'🪜':SNK[n]?'🐍':CHANCE.includes(n)?'🎴':'';
+      stones+=`<div class="stone ${cls}" style="left:${x}%;top:${y}%"><b>${n}</b>${ic?`<em>${ic}</em>`:''}</div>`;
+      const lb=LAD[n]||SNK[n];if(lb)stones+=`<span class="slab ${LAD[n]?'g':'r'}" style="left:${x}%;top:${y+10}%">${lb[1]} · ${lb[2]}</span>`;
+      if(CHANCE.includes(n))stones+=`<span class="slab y" style="left:${x}%;top:${y+10}%">เสี่ยงโชค · Chance</span>`}
+    const deco=[['angel',6,9,13],['lamb',14,66,11],['camel',93,89,13],['shepherd',4,62,10]];
+    for(const[a,v]of Object.entries(LAD)){const[x1,y1]=XY(+a),[x2,y2]=XY(v[0]);deco.push(['jesus',(x1+x2)/2+5,(y1+y2)/2+1,9.5])}
+    for(const[a,v]of Object.entries(SNK)){const[x1,y1]=XY(+a),[x2,y2]=XY(v[0]);deco.push(['serpent',(x1+x2)/2-5,(y1+y2)/2+2,9])}
+    const decos=deco.map(([i,x,y,h])=>`<img class="deco" src="img/${i}.webp" alt="" style="left:${x}%;top:${y}%;height:${h*2}%">`).join('');
     stage.innerHTML=`<div class="rhead"><h2>${B('🐍 บันไดงูคริสต์มาส 🪜','Christmas Snakes & Ladders')}</h2><span class="timer" id="slt"></span></div>
-      <div class="slwrap"><div class="slboard"><div class="grid">${cells}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg><div id="toks"></div></div>
+      <div class="slwrap"><div class="slboard"><svg viewBox="0 0 200 100">${svg}</svg>${decos}${stones}
+        <span class="place" style="left:7%;top:97%">นาซาเร็ธ · Nazareth</span><span class="place" style="left:92%;top:31%">เบธเลเฮม · Bethlehem</span><div id="toks"></div></div>
       <div class="slside"><h3>${B('ลำดับตอนนี้','Standings')}</h3><div id="slrank"></div><h3>${B('ล่าสุด','Latest')}</h3><div id="feed"></div>
-      <p class="hint">${B('ตอบถูก +2 ช่อง · ผิด +1 ช่อง · ถึงช่อง 50 คือรางหญ้า','Right +2 · wrong +1 · square 50 is the manger')}</p><button class="ghost" id="slStop">${B('จบเกมเลย','End game now')}</button></div></div>`;
+      <div class="legend"><div><img src="img/jesus.webp" alt=""><span>${B('บันได: พระเยซูจับบันไดยกเราให้สูงขึ้น','Ladder: Jesus holds the ladder and lifts us up')}</span></div><div><img src="img/serpent.webp" alt=""><span>${B('งู: มารล่อลวงให้เราถอยห่างจากพระเจ้า','Snake: the tempter lures us away from God')}</span></div></div>
+      <p class="hint">${B('ตอบถูก +2 · ผิด +1 · ช่อง 20 คือรางหญ้า','Right +2 · wrong +1 · square 20 is the manger')}</p><button class="ghost" id="slStop">${B('จบเกมเลย','End game now')}</button></div></div>`;
     $('slStop').onclick=endSL;
     slDraw();
   }
   function slDraw(){
     const t=$('toks');if(!t)return;const L=list();const cnt={};
-    t.innerHTML=L.map(p=>{const n=Math.max(1,p.pos|0),k=cnt[n]=(cnt[n]||0)+1;const[x,y]=cellXY(n);const off=[[0,0],[2.2,2.4],[-2.2,2.4],[2.2,-2.4],[-2.2,-2.4],[0,4],[0,-4],[4,0],[-4,0],[3,4]][(k-1)%10];
+    t.innerHTML=L.map(p=>{const n=Math.max(1,p.pos|0),k=cnt[n]=(cnt[n]||0)+1;const[x,y]=XY(n);const off=[[0,-7],[3,-5],[-3,-5],[3,6],[-3,6],[5,0],[-5,0],[0,8],[5,-9],[-5,-9]][(k-1)%10];
       return `<span class="tok ${p.slFin?'win':''}" style="left:${x+off[0]}%;top:${y+off[1]}%">${pic(p.av)}</span>`}).join('');
-    const r=$('slrank');if(r)r.innerHTML=L.slice().sort((a,b)=>(a.slFin&&b.slFin)?a.slFin-b.slFin:a.slFin?-1:b.slFin?1:(b.pos|0)-(a.pos|0)).map((p,i)=>`<div class="srow">${pic(p.av)}<span>${esc(p.name)}</span><b>${p.slFin?'⭐':p.pos|0}</b></div>`).join('');
+    const r=$('slrank');if(r)r.innerHTML=L.slice().sort((a,b)=>(a.slFin&&b.slFin)?a.slFin-b.slFin:a.slFin?-1:b.slFin?1:(b.pos|0)-(a.pos|0)).map(p=>`<div class="srow">${pic(p.av)}<span>${esc(p.name)}</span><b>${p.slFin?'⭐':p.pos|0}</b></div>`).join('');
     const f=$('feed');if(f)f.innerHTML=S.feed.map(e=>`<div>${e}</div>`).join('');
   }
   function final(){
@@ -638,7 +667,7 @@ function player(code){
     if(st.phase!=='sl')return;
     st.pos=d.to;st.fin=d.fin;st.slRank=d.slRank;header();
     let html='';
-    if(d.via)html+=d.via.k==='lad'?`<div class="res">🪜</div><h2>${B('ขึ้นบันได! '+esc(d.via.th),'Ladder! '+esc(d.via.en))}</h2>`:`<div class="res">🐍</div><h2>${B('ตกงู! '+esc(d.via.th),'Snake! '+esc(d.via.en))}</h2>`;
+    if(d.via)html+=d.via.k==='lad'?`<span class="hero"><span class="ph"><img class="avi" src="img/jesus.webp" alt=""></span></span><h2>${B('พระเยซูยกคุณให้สูงขึ้น!','Jesus lifts you up!')}</h2><p style="color:var(--ink);font-size:20px">${B('บันได: '+esc(d.via.th),'Ladder: '+esc(d.via.en))}</p>`:`<span class="hero"><span class="ph"><img class="avi" src="img/serpent.webp" alt=""></span></span><h2>${B('มารล่อลวงให้คุณถอยห่างจากพระเจ้า!','The tempter lured you away from God!')}</h2><p style="color:var(--ink);font-size:20px">${B('งู: '+esc(d.via.th),'Snake: '+esc(d.via.en))}</p>`;
     if(d.card)html+=`<div class="res">🎴</div><h2>${B('การ์ดเสี่ยงโชค','Chance card')}</h2><p style="color:var(--ink);font-size:20px">${B(esc(d.card[1]),esc(d.card[2]))}</p><p>${d.card[0]>0?'+'+d.card[0]:d.card[0]<0?d.card[0]:''}</p>`;
     const w=$('mvw');
     if(html){view.innerHTML=html+`<p>${B(`ตอนนี้อยู่ช่อง ${d.to}`,`Now on square ${d.to}`)}</p>`}else if(w){w.innerHTML=B(`ไปช่อง ${d.to}`,`Now on square ${d.to}`)}
