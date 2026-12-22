@@ -118,6 +118,22 @@ textarea{width:100%;min-height:180px;margin-top:8px;border-radius:10px;border:0;
 .verse{max-width:880px;margin:18px auto 0;text-align:center;font-size:clamp(17px,1.6vw,23px)}
 .verse .en{color:var(--gold);opacity:1}
 .hostctl{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.bgwrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(220px,1fr);gap:16px;align-items:start}
+.bgmain{position:relative}
+.bgword{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:clamp(220px,40vh,420px);border-radius:28px;background:radial-gradient(circle at 50% 30%,rgba(255,201,74,.25),rgba(255,255,255,.04) 70%);box-shadow:inset 0 0 0 3px rgba(255,201,74,.5);text-align:center;padding:16px}
+.bgword img{width:clamp(110px,14vw,200px);height:clamp(110px,14vw,200px);border-radius:50%;box-shadow:0 0 0 4px var(--gold)}
+.bgword .bgstar{font-size:clamp(70px,9vw,140px);color:var(--gold);line-height:1;text-shadow:0 0 30px var(--gold)}
+.bgw{font-size:clamp(44px,6vw,96px);font-weight:800;line-height:1.05}.bgw .en{font-size:.45em;color:var(--gold);opacity:1}
+.bgn{color:var(--mut);font-size:15px}
+.bgword.pop{animation:pop .45s}
+.bgcalled{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:12px}
+.bgcalled span{background:rgba(255,255,255,.06);border-radius:10px;padding:5px 4px;text-align:center;font-size:clamp(11px,.95vw,15px);color:rgba(255,255,255,.35);line-height:1.15}
+.bgcalled span small{display:block;font-size:.75em}
+.bgcalled span.on{background:#2a7d4f;color:#fff}.bgcalled span.last{background:var(--gold);color:#2a1a00}
+.bgwin{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;background:rgba(8,14,40,.96);border-radius:28px;padding:22px 40px;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 0 0 5px var(--gold),0 30px 80px rgba(0,0,0,.7);transition:.3s;z-index:9;text-align:center}
+.bgwin.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.bgwin .ph{width:110px;height:110px}.bgwin .bgw{color:var(--gold)}
+.bgsetup{max-width:700px;margin:0 auto;width:100%}
+@media(max-width:900px){.bgwrap{grid-template-columns:1fr}.bgcalled{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .gmenu{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;max-width:900px;margin:14px auto 18px;width:100%}
 .gcard{display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(180deg,var(--night2),#0a1532);color:var(--ink);border-radius:24px;padding:18px;box-shadow:inset 0 0 0 2px rgba(255,201,74,.5);font-size:22px}
 .gcard:hover{box-shadow:inset 0 0 0 3px var(--gold)}
@@ -223,6 +239,20 @@ input[type=text]{width:100%;font:inherit;font-size:20px;padding:14px 16px;border
 .pans button{color:#fff;font-size:18px;border-radius:20px;min-height:130px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}
 .pans .sh{font-size:28px}
 .res{font-size:84px;line-height:1}
+.bgpool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.bgpool button{min-height:0;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.1);color:var(--ink);font-size:14px;font-weight:600;line-height:1.1}
+.bgpool button small{display:block;font-size:10px;font-weight:400;opacity:.75}
+.bgpool button:disabled{opacity:.2}
+.bggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bggrid button{aspect-ratio:1;min-height:0;padding:4px;border-radius:14px;background:var(--snow);color:var(--night);font-size:14px;font-weight:700;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.bggrid button small{font-size:10px;font-weight:400;color:#59627e}
+.bggrid button.empty{background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.25);color:var(--mut)}
+.bggrid button.called{box-shadow:0 0 0 3px var(--gold)}
+.bggrid button.mk{background:#2a7d4f;color:#fff}.bggrid button.mk small{color:#d5f5df}
+.bggrid button.mk::after{content:"✓";position:absolute;top:2px;right:6px;font-size:16px}
+.bggrid button.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bglast{background:rgba(255,201,74,.15);border-radius:14px;padding:6px 10px;font-weight:700}
 .err{color:#ffb4b4}
 </style>
 <main id="player" class="hide">
@@ -247,6 +277,9 @@ const STONES=[null,[7,85],[21,85],[35,85],[49,85],[63,85],[77,85],[91,67],[77,50
 const LAD={2:[12,'ช่วยเหลือผู้อื่น','Helping'],5:[9,'อธิษฐาน','Praying'],10:[16,'ให้อภัย','Forgiving'],11:[15,'แบ่งปัน','Sharing']};
 const SNK={14:[3,'อิจฉา','Jealousy'],19:[7,'หยิ่งยโส','Pride']};
 const CHANCE=[6,13,18], QSQ=[4,8,17];
+const BW=[['ดาว','Star',''],['รางหญ้า','Manger','manger'],['ทูตสวรรค์','Angel','angel'],['มารีย์','Mary',''],['โยเซฟ','Joseph',''],['คนเลี้ยงแกะ','Shepherd','shepherd'],['นักปราชญ์','Wise men','gold'],['ทองคำ','Gold',''],['กำยาน','Frankincense','frank'],['มดยอบ','Myrrh','myrrh'],['เบธเลเฮม','Bethlehem',''],['ลูกแกะ','Lamb','lamb'],['ลา','Donkey','donkey'],['อูฐ','Camel','camel'],['อิมมานูเอล','Immanuel',''],['ความรัก','Love',''],['สันติสุข','Peace','dove'],['ความหวัง','Hope',''],['ความชื่นชมยินดี','Joy',''],['ของขวัญ','Gift',''],['เพลงสรรเสริญ','Carol',''],['พระคัมภีร์','Bible',''],['การอธิษฐาน','Prayer',''],['ผ้าอ้อม','Swaddling cloths','']];
+const BG_N=16, BG_CALL_MS=7000;
+const LINES=(()=>{const L=[];for(let i=0;i<4;i++){L.push([0,1,2,3].map(j=>i*4+j));L.push([0,1,2,3].map(j=>j*4+i))}L.push([0,5,10,15],[3,6,9,12]);return L})();
 const TF=[['พระเยซูประสูติที่เมืองเบธเลเฮม','Jesus was born in Bethlehem',1],['พระเยซูประสูติในพระราชวัง','Jesus was born in a palace',0],['มารดาของพระเยซูชื่อมารีย์','Jesus\' mother was named Mary',1],['นักปราชญ์นำของถวายมา 5 อย่าง','The wise men brought five kinds of gifts',0],['ทูตสวรรค์มาบอกข่าวดีแก่คนเลี้ยงแกะ','An angel brought good news to the shepherds',1],['ดาวนำทางคนเลี้ยงแกะไปหาพระกุมาร','A star guided the shepherds to baby Jesus',0],['พระกุมารถูกวางไว้ในรางหญ้า','Baby Jesus was laid in a manger',1],['โยเซฟเป็นชาวประมง','Joseph was a fisherman',0],['"อิมมานูเอล" แปลว่า พระเจ้าทรงสถิตกับเรา','"Immanuel" means God with us',1],['กษัตริย์เฮโรดดีใจที่พระเยซูประสูติ','King Herod was happy that Jesus was born',0],['พระเยซูเสด็จมาเพื่อช่วยเราให้รอดจากบาป','Jesus came to save us from our sins',1],['คริสต์มาสคือวันเกิดของซานตาคลอส','Christmas is Santa Claus\'s birthday',0],['นักปราชญ์เดินทางมาจากทิศตะวันออก','The wise men came from the East',1],['โรงแรมในเบธเลเฮมมีห้องว่างเหลือเยอะ','There was plenty of room at the inn',0],['ยอห์น 3:16 บอกว่าพระเจ้าทรงรักโลก','John 3:16 says God so loved the world',1],['พระเยซูมีสาวก 7 คน','Jesus had 7 disciples',0]];
 const CARDS=[[2,'ช่วยเพื่อนถือของ','You helped a friend carry things'],[1,'แบ่งขนมให้เพื่อน','You shared your snacks'],[2,'ร้องเพลงคริสต์มาสเสียงดังฟังชัด','You sang a carol with joy'],[2,'ให้อภัยคนที่ทำให้เสียใจ','You forgave someone who hurt you'],[1,'อธิษฐานก่อนนอน','You prayed before bed'],[-1,'ลืมอ่านพระคัมภีร์','You forgot your Bible reading'],[-2,'ทะเลาะกับพี่น้อง','You argued with your sibling'],[-1,'พูดโกหก','You told a lie'],[0,'พักหายใจ รอ 3 วินาที','Take a breath: wait 3 seconds','rest'],[3,'ดาวนำทาง! พุ่งไปข้างหน้า','The star guides you forward!']];
 const RACE_PTS=[1000,800,650,500,400,300,250,200,150,100];
@@ -363,6 +396,9 @@ function host(){
     }
     if(d.t==='roll'&&S.phase==='sl'&&S.cur===p.pid&&!S.rolling&&!S.qz)doRoll(p);
     if(d.t==='tf'&&S.phase==='sl'&&S.qz&&S.qz.pid===p.pid)qzResolve(d.v?1:0);
+    if(d.t==='bgr'&&(S.phase==='bgSetup'||S.phase==='bg')&&!p.grid&&Array.isArray(d.g)){const g=d.g.map(x=>x|0).filter(x=>x>=0&&x<BW.length);if(g.length===BG_N&&new Set(g).size===BG_N){p.grid=g;sendTo(p);bgSide()}}
+    if(d.t==='bgo'&&S.phase==='bg'&&p.grid&&!p.bgRank)bgClaim(p);
+    if(d.t==='bgm'&&S.phase==='bg')p.bgMarks=Math.min(BG_N,d.n|0);
     if(d.t==='ans'&&S.phase==='q'&&p.ans==null&&(d.q|0)===S.qi){
       const i=d.i|0;if(i<0||i>3)return;
       p.ans=i;p.ansAt=Date.now();sendTo(p);drawAnswered();
@@ -381,6 +417,8 @@ function host(){
     if(S.phase==='count')o.next=S.next;
     if(S.phase==='sl'){const c=players.get(S.cur);Object.assign(o,{pos:p.pos|0,fin:!!p.slFin,slRank:p.slRank|0,myTurn:S.cur===p.pid&&!S.rolling&&!S.qz,qzMe:!!(S.qz&&S.qz.pid===p.pid),qzOn:!!S.qz,curName:c?c.name:'',curAv:c?c.av:'',tk:(S.turnNo|0)+(S.qz?'q':'')+(S.rolling?'r':'')})}
     if(S.phase==='slEnd')Object.assign(o,{slRank:p.slRank,gain:p.gain,pos:p.pos|0});
+    if(S.phase==='bgSetup'||S.phase==='bg')Object.assign(o,{grid:p.grid||null,called:S.bgCalled||[],won:p.bgRank|0,winners:(S.bgWin||[]).length});
+    if(S.phase==='bgEnd')Object.assign(o,{won:p.bgRank|0,gain:p.gain});
     if(S.phase==='q'){const q=S.qs[S.qi];Object.assign(o,{qi:S.qi,qn:S.qs.length,opts:q.opts,answered:p.ans})}
     if(S.phase==='reveal'){const q=S.qs[S.qi];Object.assign(o,{qi:S.qi,correct:p.ans===q.c,answered:p.ans,right:q.opts[q.c],gain:p.gain})}
     return o;
@@ -453,17 +491,18 @@ function host(){
     stage.innerHTML=`<div class="big"><h2>${B('อันดับตอนนี้','Leaderboard')}</h2></div>${boardHtml(true)}<div class="hostctl"><button class="btn" id="go">${B('ข้อต่อไป ▶','Next question')}</button></div>`;
     $('go').onclick=nextQ;
   }
-  const rowHtml=(p,i,gain)=>`<div class="row ${i===0?'top1':''}"><span class="r">${i+1}</span>${pic(p.av)}<span class="nm">${esc(p.name)} ${S.phase==='menu'?'':`<small style="color:var(--mut);font-weight:400">✓ ${p.c|0}</small>`}</span><span class="pt">${p.score.toLocaleString()}${gain&&p.gain?`<span class="gain">+${p.gain}</span>`:''}</span></div>`;
+  const rowHtml=(p,i,gain)=>`<div class="row ${i===0?'top1':''}"><span class="r">${i+1}</span>${pic(p.av)}<span class="nm">${esc(p.name)} ${S.phase==='raceEnd'?`<small style="color:var(--mut);font-weight:400">✓ ${p.c|0}</small>`:''}</span><span class="pt">${p.score.toLocaleString()}${gain&&p.gain?`<span class="gain">+${p.gain}</span>`:''}</span></div>`;
   const boardHtml=gain=>`<div class="board" style="margin-top:14px">${ranked().map((p,i)=>rowHtml(p,i,gain)).join('')}</div>`;
   function menu(){
     S.phase='menu';clearTimeout(S.timer);cancelAnimationFrame(S.raf);sendAll();
     const card=(id,img,th,en,dth,den)=>`<button class="gcard" id="${id}"><img src="img/${img}.webp" alt=""><b>${B(th,en)}</b><span>${B(dth,den)}</span></button>`;
     stage.innerHTML=`<div class="big"><h2>${B('เลือกเกม','Choose a game')}</h2><p>${B(`ผู้เล่น ${players.size} คน · คะแนนสะสมข้ามทุกเกม`,`${players.size} players · scores add up across games`)}</p></div>
-      <div class="gmenu">${card('gRace','camel','ตามดาวไปรางหญ้า','Race to the Manger','แตะรัว ๆ ตอบคำถามระหว่างทาง · ~3 นาที','Tap fast, answer on the way · ~3 min')}${card('gSL','lamb','บันไดงูคริสต์มาส','Christmas Snakes & Ladders','20 ช่อง · ผลัดกันทอยลูกเต๋าบนมือถือ · ~5–8 นาที','20 squares · take turns rolling the dice on your phone · ~5–8 min')}</div>
+      <div class="gmenu">${card('gRace','camel','ตามดาวไปรางหญ้า','Race to the Manger','แตะรัว ๆ ตอบคำถามระหว่างทาง · ~3 นาที','Tap fast, answer on the way · ~3 min')}${card('gBingo','angel','บิงโกคริสต์มาส','Christmas Bingo','เลือกคำลงตาราง 4×4 · รอคำที่จอเรียก · ~5 นาที','Fill a 4×4 card, mark called words · ~5 min')}${card('gSL','lamb','บันไดงูคริสต์มาส','Christmas Snakes & Ladders','20 ช่อง · ผลัดกันทอยลูกเต๋าบนมือถือ · ~5–8 นาที','20 squares · take turns rolling the dice on your phone · ~5–8 min')}</div>
       <div class="hostctl" style="margin:0 0 14px"><button class="btn w" id="toFinal">${B('ประกาศผลรวม 🏆','Final results')}</button><button class="ghost" id="toLobby">${B('กลับห้องรอ (ให้คนเข้าเพิ่ม)','Back to lobby')}</button></div>
       ${players.size?boardHtml(false):''}`;
     $('gRace').onclick=()=>countdown('race',3);
     $('gSL').onclick=()=>countdown('sl',3);
+    $('gBingo').onclick=startBingo;
     $('toFinal').onclick=final;
     $('toLobby').onclick=()=>{S.phase='lobby';sendAll();render()};
   }
@@ -615,6 +654,66 @@ function host(){
     const tb=$('turnbar');const c=players.get(S.cur);
     if(tb)tb.innerHTML=c?`${pic(c.av)}<div><b>${S.qz?B('❓ '+esc(c.name)+' กำลังตอบคำถาม',esc(c.name)+' is answering a question'):B('🎲 ตาของ '+esc(c.name),esc(c.name)+"'s turn: roll on your phone!")}</b></div><span class="tt" id="turnT"></span>`:'';
   }
+  function startBingo(){
+    S.phase='bgSetup';S.bgCalled=[];S.bgWin=[];S.bgDeck=shuffle(BW.map((_,i)=>i));clearInterval(S.bgT);S.bgPaused=false;
+    players.forEach(p=>{p.grid=null;p.bgRank=0;p.bgMarks=0;p.gain=0});
+    sendAll();renderBg();
+  }
+  function bgGo(){
+    players.forEach(p=>{if(!p.grid){p.grid=shuffle(BW.map((_,i)=>i)).slice(0,BG_N)}});
+    S.phase='bg';sendAll();renderBg();setTimeout(bgCall,1200);
+    clearInterval(S.bgT);S.bgT=setInterval(()=>{if(!S.bgPaused)bgCall()},BG_CALL_MS);
+  }
+  function bgCall(){
+    if(S.phase!=='bg')return;
+    if(!S.bgDeck.length){endBingo();return}
+    const w=S.bgDeck.shift();S.bgCalled.push(w);S.bgNext=Date.now()+BG_CALL_MS;sendAll();
+    const W=BW[w];const el=$('bgWord');
+    if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+      el.innerHTML=(W[2]?`<img src="img/${W[2]}.webp" alt="">`:`<span class="bgstar">✦</span>`)+`<div class="bgw">${B(esc(W[0]),esc(W[1]))}</div><div class="bgn">${B('คำที่ '+S.bgCalled.length+' / '+BW.length,'Word '+S.bgCalled.length+' of '+BW.length)}</div>`}
+    const cl=$('bgCalled');if(cl)cl.innerHTML=BW.map((W,i)=>`<span class="${S.bgCalled.includes(i)?(i===w?'on last':'on'):''}">${esc(W[0])}<small>${esc(W[1])}</small></span>`).join('');
+    bgSide();
+  }
+  function bgClaim(p){
+    const set=new Set(S.bgCalled);
+    if(!LINES.some(L=>L.every(k=>set.has(p.grid[k]))))return;
+    S.bgWin.push(p.pid);p.bgRank=S.bgWin.length;sendAll();
+    const o=$('bgWin');if(o){o.innerHTML=`${pic(p.av)}<div class="bgw">BINGO!</div><div class="bc-t">${B(esc(p.name)+' บิงโกเป็นคนที่ '+p.bgRank,esc(p.name)+' is Bingo #'+p.bgRank)}</div>`;o.className='bgwin on';clearTimeout(S.bgWT);S.bgWT=setTimeout(()=>o.className='bgwin',3500)}
+    bgSide();
+    if(S.bgWin.length>=Math.min(3,players.size)){clearInterval(S.bgT);setTimeout(endBingo,3600)}
+  }
+  function bgSide(){
+    const r=$('bgPlayers');if(!r)return;
+    r.innerHTML=list().slice().sort((a,b)=>(a.bgRank&&b.bgRank)?a.bgRank-b.bgRank:a.bgRank?-1:b.bgRank?1:(b.bgMarks|0)-(a.bgMarks|0)).map(p=>`<div class="srow">${pic(p.av)}<span>${esc(p.name)}</span><b>${p.bgRank?'BINGO #'+p.bgRank:S.phase==='bgSetup'?(p.grid?'✓ พร้อม':'…'):(p.bgMarks|0)+'/16'}</b></div>`).join('');
+    const sb=$('bgStart');if(sb){const n=list().filter(p=>p.grid).length;sb.disabled=!n;$('bgReady').textContent=`พร้อม ${n}/${players.size} คน · ${n}/${players.size} ready`}
+  }
+  function renderBg(){
+    if(S.phase==='bgSetup'){
+      stage.innerHTML=`<div class="big"><h2>${B('🎄 บิงโกคริสต์มาส','Christmas Bingo')}</h2><p>${B('ทุกคนเลือกคำลงตาราง 4×4 บนมือถือ แล้วกด "พร้อม"','Everyone fills their 4×4 card on the phone, then taps "Ready"')}</p></div>
+        <div class="bgsetup"><div class="board" id="bgPlayers"></div></div>
+        <div class="hostctl"><button class="btn" id="bgStart" disabled>${B('เริ่มเรียกคำ ▶','Start calling words')}</button><span class="pill" id="bgReady"></span></div>
+        <p class="ref">${B('ใครยังไม่กดพร้อม ระบบจะสุ่มตารางให้','Players who are not ready get a random card')}</p>`;
+      $('bgStart').onclick=bgGo;bgSide();return}
+    stage.innerHTML=`<div class="rhead"><h2>${B('🎄 บิงโกคริสต์มาส','Christmas Bingo')}</h2><span class="timer" id="bgTimer"></span></div>
+      <div class="bgwrap"><div class="bgmain"><div class="bgword" id="bgWord"><span class="bgstar">✦</span><div class="bgw">${B('เตรียมตัว…','Get ready…')}</div></div>
+        <div class="bgcalled" id="bgCalled">${BW.map(W=>`<span>${esc(W[0])}<small>${esc(W[1])}</small></span>`).join('')}</div><div class="bgwin" id="bgWin"></div></div>
+        <div class="slside"><h3>${B('ผู้เล่น','Players')}</h3><div id="bgPlayers"></div>
+          <p class="hint">${B('มีคำที่เรียกในตาราง ให้แตะทำเครื่องหมาย ครบแถวนอน แถวตั้ง หรือแนวทแยง = BINGO!','Tap called words on your card. A full row, column or diagonal = BINGO!')}</p>
+          <div class="ctl"><button class="ghost" id="bgPause">${B('หยุด / เล่นต่อ','Pause / resume')}</button><button class="ghost" id="bgNext">${B('คำถัดไป','Next word')}</button><button class="ghost" id="bgStop">${B('จบเกม','End game')}</button></div></div></div>`;
+    $('bgPause').onclick=()=>{S.bgPaused=!S.bgPaused};$('bgNext').onclick=bgCall;$('bgStop').onclick=endBingo;
+    bgSide();
+    const tick=()=>{if(S.phase!=='bg')return;const t=$('bgTimer');if(t)t.textContent=S.bgPaused?'⏸':S.bgCalled.length?Math.max(0,Math.ceil((S.bgNext-Date.now())/1000))+'s':'';S.raf=setTimeout(tick,250)};tick();
+  }
+  function endBingo(){
+    if(S.phase!=='bg'&&S.phase!=='bgSetup')return;clearInterval(S.bgT);clearTimeout(S.raf);
+    const order=list().sort((a,b)=>(a.bgRank&&b.bgRank)?a.bgRank-b.bgRank:a.bgRank?-1:b.bgRank?1:(b.bgMarks|0)-(a.bgMarks|0));
+    order.forEach((p,i)=>{p.gain=p.bgRank?(RACE_PTS[p.bgRank-1]||100):100;p.score+=p.gain});
+    S.phase='bgEnd';sendAll();
+    const w=order.filter(p=>p.bgRank);
+    stage.innerHTML=`<div class="big"><p>${B('ผลบิงโกคริสต์มาส','Christmas Bingo results')}</p><h2>${w.length?B('🎉 '+esc(w[0].name)+' บิงโกคนแรก!',esc(w[0].name)+' got Bingo first!'):B('ไม่มีใครบิงโก','No Bingo this time')}</h2></div>${boardHtml(true)}
+      <div class="hostctl"><button class="btn" id="go">${B('กลับเมนูเกม ▶','Back to games')}</button></div>`;
+    $('go').onclick=menu;
+  }
   function final(){
     S.phase='final';sendAll();
     const r=ranked(),[a,b,c]=r;
@@ -671,7 +770,7 @@ function player(code){
   let pid=ls.get('ft_pid',null);if(!pid){pid=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('ft_pid',pid)}
   let name=ls.get('ft_name',''),av=ls.get('ft_av',AV_IDS[Math.random()*AV_IDS.length|0]);
   if(!AV_IDS.includes(av))av='lamb';
-  let slTk=-1,slBusy=false,qs=[],qDone=0,qOk=0,inQ=false,client=null,joinT=null,joined=false,st=null,taps=0,sentTaps=0,tapTimer=null,lastPhase='',stopped=false;
+  let bgSel=[],bgMarks=new Set(),bgSent=false,bgWonShown=0,slTk=-1,slBusy=false,qs=[],qDone=0,qOk=0,inQ=false,client=null,joinT=null,joined=false,st=null,taps=0,sentTaps=0,tapTimer=null,lastPhase='',stopped=false;
   const base=TOPIC+code;
   const up=o=>{o.pid=pid;try{if(client&&client.connected)client.publish(base+'/up',JSON.stringify(o))}catch(e){}};
 
@@ -720,6 +819,9 @@ function player(code){
       if(d.phase==='race'&&d.fin&&!$('done')&&!inQ)draw();
       if(d.phase==='q'&&d.answered!=null&&!$('sent'))draw();
       return}
+    if(d.phase==='bgSetup'&&lastPhase==='bgSetup'){if(d.grid&&!$('bgDone'))bgSetupView();return}
+    if(d.phase==='bg'&&lastPhase==='bg'){bgPlayView();return}
+    if(d.phase==='bgSetup'){bgSel=Array(BG_N).fill(null);bgMarks=new Set();bgSent=false;bgWonShown=0}
     if(d.phase==='sl'&&lastPhase==='sl'){if(!slBusy&&d.tk!==slTk){slTk=d.tk;slView()}return}
     if(d.phase==='sl'){slBusy=false;slTk=d.tk}
     lastPhase=d.phase;draw();
@@ -758,6 +860,34 @@ function player(code){
     view.innerHTML=`<div class="res">${d.ok?'🎉':d.timeout?'⌛':'🕯️'}</div><h2>${d.ok?B('ตอบถูก! เดินหน้า 2 ช่อง','Correct! 2 squares forward'):d.timeout?B('หมดเวลา','Time is up'):B('ตอบผิด อยู่ที่เดิม','Wrong: stay where you are')}</h2><p>${B('คำตอบคือ '+(d.a?'ถูก ✓':'ผิด ✗'),'The answer is '+(d.a?'True':'False'))}</p><p>${B('ตอนนี้อยู่ช่อง '+d.to,'Now on square '+d.to)}</p>`;
     setTimeout(()=>{slBusy=false;if(st.phase==='sl')slView()},3000);
   }
+  function bgSetupView(){
+    if(st.grid){view.innerHTML=`<div class="res" id="bgDone">✓</div><h2>${B('ตารางพร้อมแล้ว!','Your card is ready!')}</h2><div class="bggrid">${st.grid.map(i=>`<button disabled>${esc(BW[i][0])}<small>${esc(BW[i][1])}</small></button>`).join('')}</div><p>${B('รอโฮสต์เริ่มเรียกคำ','Waiting for the host to start')}</p>`;return}
+    const n=bgSel.filter(x=>x!=null).length;
+    view.innerHTML=`<h2 style="font-size:22px">${B('เลือกคำลงตาราง','Fill your bingo card')} (${n}/16)</h2>
+      <div class="bggrid">${bgSel.map((w,k)=>w==null?`<button class="empty" data-c="${k}">${k+1}</button>`:`<button data-c="${k}">${esc(BW[w][0])}<small>${esc(BW[w][1])}</small></button>`).join('')}</div>
+      <p style="font-size:13px">${B('แตะคำด้านล่างเพื่อใส่ลงตาราง · แตะช่องในตารางเพื่อเอาออก','Tap a word to add it · tap a square to remove it')}</p>
+      <div class="ctl" style="justify-content:center;margin-top:4px"><button class="ghost" id="bgRand">${B('สุ่มเติมให้','Fill randomly')}</button><button class="btn" id="bgOk" ${n<BG_N?'disabled':''}>${B('พร้อม!','Ready!')}</button></div>
+      <div class="bgpool">${BW.map((W,i)=>`<button data-w="${i}" ${bgSel.includes(i)?'disabled':''}>${esc(W[0])}<small>${esc(W[1])}</small></button>`).join('')}</div>`;
+    view.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const k=bgSel.indexOf(null);if(k<0)return;bgSel[k]=+b.dataset.w;bgSetupView()});
+    view.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{bgSel[+b.dataset.c]=null;bgSetupView()});
+    $('bgRand').onclick=()=>{const rest=shuffle(BW.map((_,i)=>i).filter(i=>!bgSel.includes(i)));bgSel=bgSel.map(x=>x==null?rest.pop():x);bgSetupView()};
+    $('bgOk').onclick=()=>{if(bgSel.some(x=>x==null))return;up({t:'bgr',g:bgSel});view.innerHTML=`<p>${B('กำลังส่ง…','Sending…')}</p>`};
+  }
+  function bgLine(){const g=st.grid;return LINES.some(L=>L.every(k=>bgMarks.has(k)))}
+  function bgPlayView(){
+    const g=st.grid;if(!g){view.innerHTML=`<p>${B('รอสักครู่…','Please wait…')}</p>`;return}
+    const called=new Set(st.called||[]);const last=(st.called||[]).slice(-1)[0];
+    if(st.won&&bgWonShown!==st.won){bgWonShown=st.won;if(navigator.vibrate)try{navigator.vibrate([100,50,100,50,200])}catch(x){}}
+    view.innerHTML=`${st.won?`<h2 style="color:var(--gold);font-size:40px">BINGO! #${st.won}</h2>`:''}
+      <div class="bglast">${last!=null?B('คำล่าสุด: '+esc(BW[last][0]),'Latest: '+esc(BW[last][1])):B('รอคำแรก… ดูที่จอใหญ่','Waiting for the first word…')}</div>
+      <div class="bggrid">${g.map((w,k)=>`<button data-k="${k}" class="${bgMarks.has(k)?'mk':''}">${esc(BW[w][0])}<small>${esc(BW[w][1])}</small></button>`).join('')}</div>
+      <p style="font-size:13px">${B('แตะคำที่จอใหญ่เรียกแล้ว · ครบแถว = BINGO!','Tap words that have been called · full line = BINGO!')}</p>`;
+    view.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+      if(bgMarks.has(k))return;
+      if(!new Set(st.called||[]).has(g[k])){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return}
+      bgMarks.add(k);up({t:'bgm',n:bgMarks.size});b.classList.add('mk');
+      if(!st.won&&bgLine()){up({t:'bgo'})}});
+  }
   function slView(){
     if(st.phase!=='sl'||slBusy)return;
     if(st.qzMe){view.innerHTML=`<h2>❓ ${B('อ่านคำถามบนจอใหญ่!','Read the question on the big screen!')}</h2><p>${B('แล้วเลือกคำตอบ','Then choose your answer')}</p><div class="pans" style="grid-template-columns:1fr"><button class="o1" data-v="1"><span class="sh">✓</span>${B('ถูก','True')}</button><button class="o0" data-v="0"><span class="sh">✗</span>${B('ผิด','False')}</button></div>`;
@@ -790,6 +920,9 @@ function player(code){
   function draw(){
     if(st.phase!=='race')inQ=false;
     if(st.phase==='sl'){slView();return}
+    if(st.phase==='bgSetup'){bgSetupView();return}
+    if(st.phase==='bg'){bgPlayView();return}
+    if(st.phase==='bgEnd'){view.innerHTML=`<div class="res">${st.won?['🥇','🥈','🥉'][st.won-1]||'🎉':'🎄'}</div><h2>${st.won?B('BINGO อันดับ '+st.won,'Bingo #'+st.won):B('จบเกมบิงโก','Bingo is over')}</h2><p>+${st.gain}</p><p>${B('รวม '+st.score.toLocaleString()+' (อันดับ '+st.rank+'/'+st.total+')','Total '+st.score.toLocaleString()+' (#'+st.rank+' of '+st.total+')')}</p>`;return}
     if(st.phase==='menu'){view.innerHTML=`<span class="hero">${pic(av)}</span><h2>${esc(name)}</h2><p>${B('รอโฮสต์เลือกเกม ดูที่จอใหญ่','Waiting for the host to choose a game')}</p><p style="color:var(--gold);font-size:22px;font-weight:800">${B(st.score.toLocaleString()+' คะแนน','points')}</p><p>${B('อันดับ '+st.rank+'/'+st.total,'#'+st.rank+' of '+st.total)}</p>`;return}
     if(st.phase==='slEnd'){view.innerHTML=`<div class="res">${['🥇','🥈','🥉'][st.slRank-1]||'🐍'}</div><h2>${B('อันดับ '+st.slRank,'Place #'+st.slRank)}</h2><p>${B('ช่องที่ '+st.pos,'Square '+st.pos)} · +${st.gain}</p><p>${B('รวม '+st.score.toLocaleString()+' (อันดับ '+st.rank+'/'+st.total+')','Total '+st.score.toLocaleString()+' (#'+st.rank+' of '+st.total+')')}</p>`;return}
     const d=st;const a=avName(av);
